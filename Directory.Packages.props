@@ -5,6 +5,9 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <!-- Llega de rebote con JwtBearer en 10.0.2, que tiene la CVE-2026-128145 (denegación de servicio). Se fija aquí
+         hasta que Microsoft.IdentityModel pida una versión arreglada. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
     <PackageVersion Include="Microsoft.SemanticKernel.Core" Version="1.82.0" />
     <!-- Groq expone un API compatible con OpenAI: el conector OpenAI de SK con endpoint propio (docs/adr/0009). -->
