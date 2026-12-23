@@ -8,6 +8,8 @@
     <ProjectReference Include="..\Perito.Infrastructure\Perito.Infrastructure.csproj" />
     <ProjectReference Include="..\Perito.Asistente\Perito.Asistente.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- No se usa directo: fija la versión arreglada (Directory.Packages.props). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Perito.Api.Tests" />

@@ -3,18 +3,63 @@
 [![ci](https://github.com/christianescamilla15-cell/perito/actions/workflows/ci.yml/badge.svg)](https://github.com/christianescamilla15-cell/perito/actions/workflows/ci.yml)
 [![seguridad](https://github.com/christianescamilla15-cell/perito/actions/workflows/seguridad.yml/badge.svg)](https://github.com/christianescamilla15-cell/perito/actions/workflows/seguridad.yml)
 
-Sistema de **siniestros** de una aseguradora **ficticia** (Aseguradora Ficticia del Valle) con un **asistente de
-triaje en Semantic Kernel** que propone y nunca decide. .NET 10 en capas limpias, PostgreSQL con bandeja de salida
-transaccional y consumidor idempotente, privacidad por diseño y una evaluación del asistente medida con control
-negativo. Todo es sintético: aseguradora, productos, condiciones, personas y siniestros.
+**Español** · [English](README.en.md)
 
-Etapa 1 de 4 ([`docs/PLAN.md`](docs/PLAN.md)).
+**La IA propone. Las reglas deciden.**
+
+Perito es el sistema de siniestros de una aseguradora inventada: recibe el aviso, lo clasifica, reserva el dinero, dictamina
+y paga o rechaza. Un asistente con IA lee lo que escribió el asegurado y sugiere qué cláusula aplica, qué datos faltan y qué
+conviene revisar. No puede decidir: su código no tiene cómo cambiar un siniestro, y una prueba lo comprueba en el programa
+ya compilado.
+
+Está hecho en .NET 10 con Semantic Kernel y PostgreSQL. Los productos, las condiciones, las personas y los siniestros son
+sintéticos.
+
+## ¿El asistente sirve?
+
+Lo comparé con un programa sin IA que sólo cuenta palabras parecidas. Los dos leen lo mismo, en 50 casos que se etiquetaron
+antes de escribir el asistente.
+
+| ¿Citó la cláusula exacta? | Modelo de lenguaje | Contar palabras |
+|---|---:|---:|
+| Con el contexto correcto | 90 % | 86 % |
+| Con el contexto de otro caso | 42 % | 37 % |
+| Sin contexto | 0 % | 0 % |
+
+- **Para citar la cláusula, el modelo casi no gana.** Donde ayuda es en las exclusiones: encuentra 82 % de las que hay que
+  revisar, contra 45 %, a cambio de más falsas alarmas.
+- **No contesta de memoria.** Si no recibe la cláusula, no la inventa.
+- **Toda la medición costó cinco centavos de dólar** a precio de lista. El límite diario de la capa gratuita cortó los dos
+  controles en 38 y 40 casos.
+
+[Informe](eval/informe/groq.md) · [análisis de cada fallo](eval/analisis-groq.md). El modelo es `gpt-oss-120b`, en Groq.
+
+## Cómo está probado
+
+| | |
+|---|---|
+| Las reglas de la póliza | [45 reglas](docs/reglas.md), cada una con su prueba. Los ejemplos de cálculo salen del propio contrato |
+| Los atajos | Los 47 cambios de estado que no se permiten fallan sin dejar rastro |
+| Un asistente hostil | Seis propuestas mal intencionadas no cambian el siniestro |
+| Los avisos entre partes del sistema | Uno repetido se aplica una vez, y dos trabajadores a la vez no lo duplican |
+| Los datos personales | Cifrados en la base. En lo que se le mandó al modelo no quedó ninguno de los conocidos |
+
+Son 290 pruebas, con PostgreSQL de verdad donde hace falta.
+
+## Lo que no es
+
+- **No está desplegado.** Corre en local; la imagen y el ambiente son de una etapa posterior.
+- **Los casos los escribí yo.** Sirven para notar si algo empeora, no para saber cómo le iría en producción.
+- **Busca por palabras**, sin vectores.
+- **Reconoce los nombres por patrones.** Uno sin señales, como «ayer Pedro me chocó», se le escapa.
+
+[La lista completa](#lo-que-no-está-hecho-todavía). Lo que sigue es el detalle para quien quiera leer el código.
 
 ## Qué prueba (con cifras de este commit)
 
 | Afirmación | Evidencia |
 |---|---|
-| Cada regla del dominio tiene su prueba | 43 reglas en [`docs/reglas.md`](docs/reglas.md), cada una con `archivo::prueba` (una prueba verifica que existan y no estén apagadas); los 6 ejemplos de cálculo de la cláusula GEN-7 se leen del documento y son el oráculo |
+| Cada regla del dominio tiene su prueba | 45 reglas en [`docs/reglas.md`](docs/reglas.md), cada una con `archivo::prueba` (una prueba verifica que existan y no estén apagadas); los 6 ejemplos de cálculo de la cláusula GEN-7 se leen del documento y son el oráculo |
 | La máquina de estados no admite atajos | las 47 combinaciones estado × acción no permitidas fallan con `transicion_invalida` sin cambiar estado ni eventos |
 | El asistente propone y no decide | 6 propuestas hostiles no cambian el siniestro (en memoria y en PostgreSQL: `xmin` y bandeja intactos); aceptar una propuesta falsa termina en el dictamen de las reglas; en el IL el asistente no crea comandos ni cambia agregados (inyectar uno hace fallar la prueba) |
 | Eventos sin pérdida ni duplicados | estado y evento en la misma transacción; un mensaje entregado dos veces se aplica una vez; dos despachadores concurrentes no duplican y la proyección cuadra con Σ de reservas vigentes; reintentos hasta mensaje muerto |
