@@ -5,6 +5,7 @@
     <RootNamespace>Perito.Asistente</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="10.0.16" />
     <ProjectReference Include="..\Perito.Application\Perito.Application.csproj" />
     <PackageReference Include="Microsoft.SemanticKernel.Core" />
     <PackageReference Include="OllamaSharp" />
