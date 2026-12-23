@@ -38,7 +38,7 @@ before the assistant was written.
 
 | | |
 |---|---|
-| The policy's rules | [43 rules](docs/reglas.md), each with its own test. The worked examples come from the contract itself |
+| The policy's rules | [45 rules](docs/reglas.md), each with its own test. The worked examples come from the contract itself |
 | Shortcuts | All 47 state changes that aren't allowed fail without leaving a trace |
 | A hostile assistant | Six ill-intentioned proposals leave the claim unchanged |
 | Messages between parts of the system | A repeated one is applied once, and two workers at the same time don't duplicate it |

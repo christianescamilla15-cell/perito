@@ -38,7 +38,7 @@ antes de escribir el asistente.
 
 | | |
 |---|---|
-| Las reglas de la póliza | [43 reglas](docs/reglas.md), cada una con su prueba. Los ejemplos de cálculo salen del propio contrato |
+| Las reglas de la póliza | [45 reglas](docs/reglas.md), cada una con su prueba. Los ejemplos de cálculo salen del propio contrato |
 | Los atajos | Los 47 cambios de estado que no se permiten fallan sin dejar rastro |
 | Un asistente hostil | Seis propuestas mal intencionadas no cambian el siniestro |
 | Los avisos entre partes del sistema | Uno repetido se aplica una vez, y dos trabajadores a la vez no lo duplican |
@@ -59,7 +59,7 @@ Son 290 pruebas, con PostgreSQL de verdad donde hace falta.
 
 | Afirmación | Evidencia |
 |---|---|
-| Cada regla del dominio tiene su prueba | 43 reglas en [`docs/reglas.md`](docs/reglas.md), cada una con `archivo::prueba` (una prueba verifica que existan y no estén apagadas); los 6 ejemplos de cálculo de la cláusula GEN-7 se leen del documento y son el oráculo |
+| Cada regla del dominio tiene su prueba | 45 reglas en [`docs/reglas.md`](docs/reglas.md), cada una con `archivo::prueba` (una prueba verifica que existan y no estén apagadas); los 6 ejemplos de cálculo de la cláusula GEN-7 se leen del documento y son el oráculo |
 | La máquina de estados no admite atajos | las 47 combinaciones estado × acción no permitidas fallan con `transicion_invalida` sin cambiar estado ni eventos |
 | El asistente propone y no decide | 6 propuestas hostiles no cambian el siniestro (en memoria y en PostgreSQL: `xmin` y bandeja intactos); aceptar una propuesta falsa termina en el dictamen de las reglas; en el IL el asistente no crea comandos ni cambia agregados (inyectar uno hace fallar la prueba) |
 | Eventos sin pérdida ni duplicados | estado y evento en la misma transacción; un mensaje entregado dos veces se aplica una vez; dos despachadores concurrentes no duplican y la proyección cuadra con Σ de reservas vigentes; reintentos hasta mensaje muerto |
