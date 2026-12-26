@@ -12,6 +12,9 @@ y paga o rechaza. Un asistente con IA lee lo que escribió el asegurado y sugier
 conviene revisar. No puede decidir: su código no tiene cómo cambiar un siniestro, y una prueba lo comprueba en el programa
 ya compilado.
 
+**[Pruébalo: intenta que la aseguradora pague de más](https://ch-demo-perito.vercel.app/)**. Puedes cambiar al asistente por
+uno que miente y ver hasta dónde llega. Es el mismo programa, corriendo en tu navegador.
+
 Está hecho en .NET 10 con Semantic Kernel y PostgreSQL. Los productos, las condiciones, las personas y los siniestros son
 sintéticos.
 
@@ -34,23 +37,43 @@ antes de escribir el asistente.
 
 [Informe](eval/informe/groq.md) · [análisis de cada fallo](eval/analisis-groq.md). El modelo es `gpt-oss-120b`, en Groq.
 
+## La gente no habla como su póliza
+
+Nadie escribe «daños materiales por colisión»; escribe «la trompa quedó hecha acordeón». Escribí 43 relatos
+así, los etiqueté antes de medir y comparé qué búsqueda le lleva al asistente la cláusula correcta:
+
+| Busca por | Relatos cuidados (50) | Relatos coloquiales (43) |
+|---|---:|---:|
+| Palabras | 98 % | **33 %** |
+| Significado | 100 % | 91 % |
+| Las dos | 100 % | **98 %** |
+
+Por eso ahora puede buscar de las dos formas. El modelo que lo hace corre en la máquina de quien lo opera; si no responde, el
+triaje sigue con la búsqueda por palabras y lo dice. [Informe](eval/informe/busqueda.md) ·
+[decisión](docs/adr/0010-buscar-por-palabras-y-por-significado.md)
+
 ## Cómo está probado
 
 | | |
 |---|---|
-| Las reglas de la póliza | [45 reglas](docs/reglas.md), cada una con su prueba. Los ejemplos de cálculo salen del propio contrato |
+| Las reglas de la póliza | [46 reglas](docs/reglas.md), cada una con su prueba. Los ejemplos de cálculo salen del propio contrato |
 | Los atajos | Los 47 cambios de estado que no se permiten fallan sin dejar rastro |
 | Un asistente hostil | Seis propuestas mal intencionadas no cambian el siniestro |
 | Los avisos entre partes del sistema | Uno repetido se aplica una vez, y dos trabajadores a la vez no lo duplican |
 | Los datos personales | Cifrados en la base. En lo que se le mandó al modelo no quedó ninguno de los conocidos |
 
-Son 290 pruebas, con PostgreSQL de verdad donde hace falta.
+Son 321 pruebas, con PostgreSQL de verdad donde hace falta. La página se recorre completa en Chrome, en los dos idiomas, con
+cada cambio.
 
 ## Lo que no es
 
-- **No está desplegado.** Corre en local; la imagen y el ambiente son de una etapa posterior.
-- **Los casos los escribí yo.** Sirven para notar si algo empeora, no para saber cómo le iría en producción.
-- **Busca por palabras**, sin vectores.
+- **No está en producción.** La página pública corre en tu navegador, sin servidor ni base. La API corre en local; su imagen y
+  su ambiente son de una etapa posterior.
+- **Un asistente que miente bien sí pasa.** Las reglas detienen lo imposible, no un tipo de siniestro válido pero falso. Eso
+  sólo lo ve la persona que firma, y la página lo enseña.
+- **Los casos los escribí yo**, también los coloquiales. Sirven para notar si algo empeora, no para saber cómo le iría en
+  producción.
+- **Lo coloquial sólo mide la búsqueda**: qué cláusulas recibe el asistente, no qué contesta con ellas.
 - **Reconoce los nombres por patrones.** Uno sin señales, como «ayer Pedro me chocó», se le escapa.
 
 [La lista completa](#lo-que-no-está-hecho-todavía). Lo que sigue es el detalle para quien quiera leer el código.
@@ -59,20 +82,20 @@ Son 290 pruebas, con PostgreSQL de verdad donde hace falta.
 
 | Afirmación | Evidencia |
 |---|---|
-| Cada regla del dominio tiene su prueba | 45 reglas en [`docs/reglas.md`](docs/reglas.md), cada una con `archivo::prueba` (una prueba verifica que existan y no estén apagadas); los 6 ejemplos de cálculo de la cláusula GEN-7 se leen del documento y son el oráculo |
+| Cada regla del dominio tiene su prueba | 46 reglas en [`docs/reglas.md`](docs/reglas.md), cada una con `archivo::prueba` (una prueba verifica que existan y no estén apagadas); los 6 ejemplos de cálculo de la cláusula GEN-7 se leen del documento y son el oráculo |
 | La máquina de estados no admite atajos | las 47 combinaciones estado × acción no permitidas fallan con `transicion_invalida` sin cambiar estado ni eventos |
 | El asistente propone y no decide | 6 propuestas hostiles no cambian el siniestro (en memoria y en PostgreSQL: `xmin` y bandeja intactos); aceptar una propuesta falsa termina en el dictamen de las reglas; en el IL el asistente no crea comandos ni cambia agregados (inyectar uno hace fallar la prueba) |
 | Eventos sin pérdida ni duplicados | estado y evento en la misma transacción; un mensaje entregado dos veces se aplica una vez; dos despachadores concurrentes no duplican y la proyección cuadra con Σ de reservas vigentes; reintentos hasta mensaje muerto |
 | Sin datos personales donde no deben estar | sin texto claro en la base (AES-256-GCM); cero datos personales conocidos en los prompts de 50 casos × 3 contextos; anonimizar no deja rastro en ninguna tabla; los eventos no tienen campos de texto libre |
 | El RAG importa (control negativo) | línea base: con contexto vacío la cita cae de 0.86 a 0.00 y con contexto barajado a 0.34; LLM real (Groq): de 0.90 a 0.00 y a 0.42 |
 
-**290 pruebas** en 6 proyectos, todas en verde con advertencias como errores y candados de NuGet bloqueados:
+**321 pruebas** en 6 proyectos, todas en verde con advertencias como errores y candados de NuGet bloqueados:
 
 | Proyecto | Pruebas | Qué cubre |
 |---|---:|---|
 | `Perito.Domain.Tests` | 152 | reglas, matriz de transiciones, catálogo contra las condiciones, la tabla de reglas contra las pruebas, privacidad y seudonimizador |
 | `Perito.Application.Tests` | 32 | casos de uso con almacén en memoria (copias por sesión), propone y no decide, validador de propuestas, finalidad y anonimización |
-| `Perito.Asistente.Tests` | 58 | corpus, BM25, prompt, lista blanca de funciones, rondas, lectura tolerante, línea base, Groq y Ollama contra su protocolo HTTP (nombres de función, 429, ritmo), la llave que nunca sale y la compuerta de la evaluación |
+| `Perito.Asistente.Tests` | 89 | corpus, BM25, la búsqueda por significado y su respaldo, la página de demostración, prompt, lista blanca de funciones, rondas, lectura tolerante, línea base, Groq y Ollama contra su protocolo HTTP (nombres de función, 429, ritmo), la llave que nunca sale y la compuerta de la evaluación |
 | `Perito.Infrastructure.Tests` | 23 | PostgreSQL 16 real por Testcontainers: ida y vuelta, cifrado en reposo, concurrencia, bandeja de salida, idempotencia, despachadores concurrentes |
 | `Perito.Api.Tests` | 12 | API real sobre PostgreSQL: 401/403, flujo completo por HTTP, finalidad, contrato de errores, límite 429, trabajador → tablero, arranque sin secretos |
 | `Perito.Architecture.Tests` | 13 | capas (NetArchTest) y garantías en el IL (Mono.Cecil): asistente sin comandos, seudonimizador único, reloj único |
@@ -144,6 +167,7 @@ C4 (contexto, contenedores y componentes del asistente) y la secuencia de la ban
 - [0003](docs/adr/0003-bandeja-de-salida-transaccional-y-consumidor-idempotente.md) bandeja de salida transaccional y consumidor idempotente
 - [0004](docs/adr/0004-asistente-semantic-kernel-propone-y-no-decide.md) asistente con Semantic Kernel: propone y no decide
 - [0005](docs/adr/0005-rag-lexico-bm25-en-la-etapa-1.md) RAG léxico BM25 filtrado por ramo
+- [0010](docs/adr/0010-buscar-por-palabras-y-por-significado.md) buscar por palabras y por significado a la vez
 - [0006](docs/adr/0006-privacidad-por-diseno.md) privacidad por diseño
 - [0007](docs/adr/0007-evaluacion-versionada-con-control-negativo.md) evaluación con control negativo
 - [0008](docs/adr/0008-jwt-simetrico-en-la-etapa-1.md) JWT simétrico en la etapa 1
@@ -163,6 +187,7 @@ dotnet build Perito.slnx -c Release --no-restore
 dotnet test tests/Perito.Domain.Tests -c Release --no-build           # y Application, Asistente, Architecture
 dotnet test tests/Perito.Infrastructure.Tests -c Release --no-build   # levanta PostgreSQL con Testcontainers
 dotnet run --project src/Perito.Evaluacion -c Release -- --compuerta eval/umbrales.json
+herramientas/armar_demo.sh /tmp/perito-pagina                         # la página de demostración, en una carpeta nueva
 ```
 
 La API en local, la prueba de humo, la evaluación con Ollama y la rotación de llaves están en
@@ -178,10 +203,9 @@ cumplimiento ([ADR 0006](docs/adr/0006-privacidad-por-diseno.md)).
 
 ## Lo que no está hecho (todavía)
 
-- **Sin despliegue:** no hay imagen de contenedor ni ambiente; tampoco Trivy de imagen (no hay imagen). Etapa 3.
+- **La API sin despliegue:** no hay imagen de contenedor ni ambiente; tampoco Trivy de imagen (no hay imagen). Etapa 3.
 - **Sin OpenAPI publicado** ni identidad OIDC: JWT con llave simétrica sólo para local y pruebas (ADR 0008).
-- **RAG léxico:** sin embeddings ni reordenamiento; la recuperación densa y el juego de evaluación retenido escrito por
-  otra persona son la etapa 2.
+- **Un juego de evaluación escrito por otra persona**, y medir qué contesta un modelo de chat con los relatos coloquiales.
 - **Seudonimización por patrones:** un nombre de tercero sin señal («ayer Pedro me chocó») no se detecta.
 - **Rotación de llaves sin re-cifrado en lote** y mensajes muertos sin panel (se atienden con SQL del runbook).
 - **Otros proveedores de LLM:** ni Azure OpenAI ni otro están incluidos ni probados; sólo la línea base, Ollama y Groq.

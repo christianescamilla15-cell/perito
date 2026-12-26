@@ -95,6 +95,9 @@ public sealed record ContextoRecuperado(IReadOnlyList<Fragmento> Coberturas, IRe
     /// <summary>Todos los fragmentos, coberturas primero.</summary>
     public IReadOnlyList<Fragmento> Todos => [.. Coberturas, .. Exclusiones];
 
+    /// <summary>Algo que la persona debe saber de esta búsqueda; queda en las observaciones de la propuesta.</summary>
+    public string? Aviso { get; init; }
+
     /// <summary>Contexto vacío (control negativo).</summary>
     public static ContextoRecuperado Vacio { get; } = new([], []);
 

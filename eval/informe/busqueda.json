@@ -1,0 +1,124 @@
+{
+  "modelo": "bge-m3",
+  "motor": "Ollama 0.40.26",
+  "conjuntos": [
+    {
+      "conjunto": "siniestros",
+      "palabras_en_comun": 2.84,
+      "buscadores": [
+        {
+          "buscador": "palabras",
+          "casos": 50,
+          "primera": 0.86,
+          "entre_las_recuperadas": 0.98,
+          "exclusiones_esperadas": 11,
+          "exclusiones": 0.8182,
+          "perdidos": [
+            "S04 AUT-4.1",
+            "S23 AUT-2.4",
+            "S49 HOG-4.4"
+          ]
+        },
+        {
+          "buscador": "significado",
+          "casos": 50,
+          "primera": 0.9,
+          "entre_las_recuperadas": 1,
+          "exclusiones_esperadas": 11,
+          "exclusiones": 1,
+          "perdidos": []
+        },
+        {
+          "buscador": "las dos",
+          "casos": 50,
+          "primera": 0.9,
+          "entre_las_recuperadas": 1,
+          "exclusiones_esperadas": 11,
+          "exclusiones": 1,
+          "perdidos": []
+        }
+      ]
+    },
+    {
+      "conjunto": "coloquial",
+      "palabras_en_comun": 0.44,
+      "buscadores": [
+        {
+          "buscador": "palabras",
+          "casos": 43,
+          "primera": 0.3023,
+          "entre_las_recuperadas": 0.3256,
+          "exclusiones_esperadas": 11,
+          "exclusiones": 0.1818,
+          "perdidos": [
+            "C01 AUT-2.1-a",
+            "C03 AUT-2.1-a",
+            "C04 AUT-2.1-a",
+            "C04 AUT-4.1",
+            "C05 AUT-2.1-a",
+            "C05 AUT-4.2",
+            "C06 AUT-2.1-a",
+            "C06 AUT-4.5",
+            "C07 AUT-2.1-b",
+            "C09 AUT-2.1-b",
+            "C09 AUT-4.4",
+            "C10 AUT-2.1-c",
+            "C11 AUT-2.1-c",
+            "C12 AUT-2.1-c",
+            "C13 AUT-2.1-d",
+            "C14 AUT-4.3",
+            "C16 AUT-2.2",
+            "C17 AUT-2.2",
+            "C18 AUT-2.3",
+            "C20 AUT-2.3",
+            "C21 AUT-2.4",
+            "C23 AUT-2.5",
+            "C25 HOG-2.1-a",
+            "C26 HOG-2.1-a",
+            "C27 HOG-4.5",
+            "C28 HOG-2.1-a",
+            "C28 HOG-4.4",
+            "C29 HOG-2.1-b",
+            "C31 HOG-2.2",
+            "C32 HOG-2.2",
+            "C32 HOG-4.1",
+            "C33 HOG-4.3",
+            "C34 HOG-2.3",
+            "C36 HOG-2.3",
+            "C37 HOG-2.4-a",
+            "C39 HOG-2.4-b",
+            "C40 HOG-2.4-b",
+            "C43 HOG-2.5"
+          ]
+        },
+        {
+          "buscador": "significado",
+          "casos": 43,
+          "primera": 0.6047,
+          "entre_las_recuperadas": 0.907,
+          "exclusiones_esperadas": 11,
+          "exclusiones": 0.9091,
+          "perdidos": [
+            "C02 AUT-2.1-a",
+            "C14 AUT-4.3",
+            "C19 AUT-2.3",
+            "C21 AUT-2.4",
+            "C42 HOG-2.5"
+          ]
+        },
+        {
+          "buscador": "las dos",
+          "casos": 43,
+          "primera": 0.6512,
+          "entre_las_recuperadas": 0.9767,
+          "exclusiones_esperadas": 11,
+          "exclusiones": 0.9091,
+          "perdidos": [
+            "C14 AUT-4.3",
+            "C21 AUT-2.4"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perito · Intenta que la aseguradora pague de más</title>
+<meta name="description" content="Un asistente propone, una persona firma y las reglas calculan. Cambia al asistente por uno que miente y mira hasta dónde llega.">
+<meta name="theme-color" content="#ccd7db">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="datos.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="textos.mjs">
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="cinta">
+  <a class="marca" href="https://github.com/christianescamilla15-cell/perito">Perito</a>
+  <nav>
+    <a id="idioma" href="?lang=en" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/christianescamilla15-cell/perito" data-t="codigo"></a>
+  </nav>
+</header>
+
+<main>
+  <noscript><p>Esta página corre el programa en tu navegador y necesita JavaScript. El código y su explicación están en
+    <a href="https://github.com/christianescamilla15-cell/perito">GitHub</a>.</p></noscript>
+
+  <div class="entrada">
+    <h1 data-t="titulo"></h1>
+    <p data-t="entrada"></p>
+    <p id="estado" role="status" data-t="cargando"></p>
+  </div>
+
+  <div class="expediente" id="expediente" hidden>
+    <section class="hoja" id="aviso" aria-labelledby="t-aviso">
+      <h2 id="t-aviso" data-t="aviso"></h2>
+      <label><span data-t="caso"></span><select id="caso"></select></label>
+      <label><span data-t="relato"></span><textarea id="relato" rows="6" maxlength="4000" lang="es"></textarea></label>
+      <label><span data-t="poliza"></span><select id="poliza"></select></label>
+      <ul class="caratula" id="caratula"></ul>
+    </section>
+
+    <section class="hoja" id="asistente" aria-labelledby="t-asistente" aria-live="polite">
+      <h2 id="t-asistente" data-t="asistente"></h2>
+      <fieldset class="opciones" id="cual"><legend data-t="cual"></legend></fieldset>
+      <label id="que-intenta" hidden><span data-t="que_intenta"></span><select id="mentira"></select></label>
+      <p class="nota" id="de-donde"></p>
+      <div id="propuesta" hidden>
+        <h3 data-t="leyo"></h3>
+        <blockquote id="enviado" lang="es"></blockquote>
+        <details><summary id="cuantas"></summary><ul class="clausulas" id="clausulas"></ul></details>
+        <h3 data-t="propone"></h3>
+        <dl id="respuesta"></dl>
+        <ul class="descartado" id="descartado"></ul>
+        <p class="remate" id="remate"></p>
+      </div>
+    </section>
+
+    <section class="hoja" id="persona" aria-labelledby="t-persona">
+      <h2 id="t-persona" data-t="persona"></h2>
+      <p class="nota" data-t="persona_nota"></p>
+      <label><span data-t="que_fue"></span><select id="tipo"></select></label>
+      <label><span data-t="perdida"></span><input id="perdida" type="number" min="0" max="9999999" step="100" inputmode="numeric"></label>
+      <fieldset id="documentos"><legend data-t="documentos"></legend></fieldset>
+      <fieldset id="exclusiones"><legend data-t="exclusiones"></legend></fieldset>
+      <button type="button" class="tecla" id="firmar" data-t="firmar" disabled></button>
+    </section>
+
+    <section class="hoja" id="reglas" aria-labelledby="t-reglas" aria-live="polite">
+      <h2 id="t-reglas" data-t="reglas"></h2>
+      <p class="nota" id="espera" data-t="espera"></p>
+      <div id="resultado" hidden>
+        <p class="monto" id="monto"></p>
+        <p id="motivo"></p>
+        <table id="cuenta"><tbody></tbody></table>
+        <p class="remate" id="veredicto"></p>
+        <div id="pago">
+          <h3 data-t="quien_paga"></h3>
+          <p class="teclas">
+            <button type="button" class="tecla" data-paga="dictaminador" data-t="paga_quien_firmo"></button>
+            <button type="button" class="tecla" data-paga="tesoreria" data-t="paga_tesoreria"></button>
+          </p>
+          <p id="pagado"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="aparte">
+    <section>
+      <h2 data-t="verdad"></h2>
+      <p data-t="verdad_aqui"></p>
+      <p id="verdad-modelo"></p>
+      <p data-t="verdad_ficticio"></p>
+    </section>
+    <section>
+      <h2 data-t="como_habla"></h2>
+      <p data-t="como_habla_texto"></p>
+      <table class="medida" id="medida"><thead><tr><th scope="col" data-t="relatos"></th><th scope="col" data-t="por_palabras"></th><th scope="col" data-t="por_las_dos"></th></tr></thead><tbody></tbody></table>
+      <p><a href="https://github.com/christianescamilla15-cell/perito/tree/main/eval" data-t="medicion"></a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="cinta">
+  <p>Christian Hernández Escamilla</p>
+  <a id="portafolio" href="https://christianhernandez.vercel.app" data-t="portafolio"></a>
+</footer>
+</body>
+</html>

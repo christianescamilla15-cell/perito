@@ -56,11 +56,22 @@ public static class Fabrica
             new OpenAIClient(new ApiKeyCredential(llave.Revelar()), cliente));
     }
 
+    /// <summary>Cómo se buscan las cláusulas: por palabras, o por palabras y significado si hay modelo de
+    /// vectores.</summary>
+    public static IRecuperadorDeClausulas Recuperador(OpcionesDelAsistente opciones)
+    {
+        var palabras = new RecuperadorBm25();
+        return string.IsNullOrWhiteSpace(opciones.ModeloDeVectores)
+            ? palabras
+            : new RecuperadorHibrido(palabras, new RecuperadorPorSignificado(new VectorizadorOllama(
+                new OllamaApiClient(new Uri(opciones.EndpointDeVectores)), opciones.ModeloDeVectores)));
+    }
+
     /// <summary>Registra el asistente: recuperador (índice una vez), servicio de chat y el asistente por alcance.</summary>
     public static IServiceCollection AgregarAsistente(this IServiceCollection servicios, OpcionesDelAsistente opciones)
     {
         servicios.AddSingleton(opciones);
-        servicios.AddSingleton<IRecuperadorDeClausulas>(new RecuperadorBm25());
+        servicios.AddSingleton(Recuperador(opciones));
         var chat = Chat(opciones);
         servicios.AddSingleton(opciones.Proveedor == "groq"
             ? new ChatConRitmo(chat, opciones.SolicitudesPorMinuto, opciones.TokensPorMinuto)

@@ -105,7 +105,7 @@ public static class Busqueda
     }
 
     /// <summary>La descripción como la recibe el buscador: el asistente nunca ve el texto original.</summary>
-    private static string Consulta(CasoDeEvaluacion c) => Seudonimizador.Seudonimizar(c.Descripcion,
+    public static string Consulta(CasoDeEvaluacion c) => Seudonimizador.Seudonimizar(c.Descripcion,
         [c.Titular.Nombre, c.Titular.Rfc, c.Titular.Correo, c.Titular.Telefono]).Texto;
 
     private static double EnComun(CasoDeEvaluacion c) => Texto.Raices(Consulta(c)).Distinct()

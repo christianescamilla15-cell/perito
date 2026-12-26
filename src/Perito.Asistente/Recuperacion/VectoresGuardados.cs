@@ -1,10 +1,27 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
-using Perito.Asistente.Recuperacion;
+using System.Text.Json.Serialization;
 
-namespace Perito.Evaluacion;
+namespace Perito.Asistente.Recuperacion;
+
+/// <summary>Cómo se guardan los vectores.</summary>
+internal sealed record ArchivoDeVectores(string Modelo, string Motor, SortedDictionary<string, string> Vectores);
+
+/// <summary>El lector y el escritor se generan al compilar: en el navegador no hay reflexión de la que fiarse.</summary>
+[JsonSourceGenerationOptions]
+[JsonSerializable(typeof(ArchivoDeVectores))]
+internal sealed partial class JsonDeVectores : JsonSerializerContext
+{
+    public static JsonDeVectores Legible { get; } = new(new JsonSerializerOptions
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    });
+}
 
 /// <summary>
 /// Vectores ya calculados, para medir la búsqueda por significado sin red ni modelo (así corre el CI). Cada uno se guarda
@@ -14,8 +31,6 @@ namespace Perito.Evaluacion;
 public sealed class VectoresGuardados(string modelo, string motor, IReadOnlyDictionary<string, string> vectores)
     : IVectorizador
 {
-    private sealed record Archivo(string Modelo, string Motor, SortedDictionary<string, string> Vectores);
-
     /// <inheritdoc />
     public string Modelo => modelo;
 
@@ -25,11 +40,17 @@ public sealed class VectoresGuardados(string modelo, string motor, IReadOnlyDict
     /// <summary>Cuántos hay.</summary>
     public int Cuantos => vectores.Count;
 
+    /// <summary>Si hay vector de ese texto.</summary>
+    public bool Tiene(string texto) => vectores.ContainsKey(Llave(modelo, texto));
+
     /// <summary>Lee el archivo versionado.</summary>
-    public static VectoresGuardados Leer(string ruta)
+    public static VectoresGuardados Leer(string ruta) => DeJson(File.ReadAllText(ruta));
+
+    /// <summary>Lee el contenido del archivo versionado.</summary>
+    public static VectoresGuardados DeJson(string json)
     {
-        var a = JsonSerializer.Deserialize<Archivo>(File.ReadAllText(ruta), Program.Json)
-                ?? throw new InvalidDataException($"{ruta} está vacío.");
+        var a = JsonSerializer.Deserialize(json, JsonDeVectores.Legible.ArchivoDeVectores)
+                ?? throw new InvalidDataException("El archivo de vectores está vacío.");
         return new VectoresGuardados(a.Modelo, a.Motor, a.Vectores);
     }
 
@@ -49,10 +70,17 @@ public sealed class VectoresGuardados(string modelo, string motor, IReadOnlyDict
         return new VectoresGuardados(origen.Modelo, motor, vectores);
     }
 
+    /// <summary>Sólo los de esos textos.</summary>
+    public VectoresGuardados SoloDe(IEnumerable<string> textos) => new(modelo, motor,
+        textos.Select(t => Llave(modelo, t)).Distinct().ToDictionary(l => l, l => vectores[l], StringComparer.Ordinal));
+
     /// <summary>Escribe el archivo, siempre en el mismo orden.</summary>
-    public void Escribir(string ruta) => File.WriteAllText(ruta, JsonSerializer.Serialize(
-        new Archivo(modelo, motor, new SortedDictionary<string, string>(
-            vectores.ToDictionary(v => v.Key, v => v.Value), StringComparer.Ordinal)), Program.Json) + "\n");
+    public void Escribir(string ruta) => File.WriteAllText(ruta, AJson());
+
+    /// <summary>El contenido del archivo.</summary>
+    public string AJson() => JsonSerializer.Serialize(
+        new ArchivoDeVectores(modelo, motor, new SortedDictionary<string, string>(
+            vectores.ToDictionary(v => v.Key, v => v.Value), StringComparer.Ordinal)), JsonDeVectores.Legible.ArchivoDeVectores) + "\n";
 
     /// <summary>
     /// Qué tienen de distinto los guardados, o nada. No se piden iguales bit por bit: otra máquina redondea distinto el

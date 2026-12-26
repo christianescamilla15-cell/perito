@@ -49,6 +49,13 @@ public sealed record OpcionesDelAsistente
     /// <summary>Dirección del proveedor: Ollama local o el API compatible con OpenAI de Groq.</summary>
     public string Endpoint { get; init; } = "http://127.0.0.1:11434";
 
+    /// <summary>Modelo que calcula los vectores para buscar también por significado, servido por Ollama (se midió con
+    /// «bge-m3»). Sin él se busca sólo por palabras.</summary>
+    public string? ModeloDeVectores { get; init; }
+
+    /// <summary>El Ollama que sirve los vectores. Va aparte porque el de chat puede ser otro proveedor.</summary>
+    public string EndpointDeVectores { get; init; } = "http://127.0.0.1:11434";
+
     /// <summary>Llave del API (sólo «groq»). Nunca se imprime ni se serializa.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public SecretoApi? Llave { get; init; }
@@ -110,6 +117,11 @@ public sealed class AsistenteDeTriaje(
         var contexto = await recuperador.BuscarAsync(solicitud.Descripcion.Texto, solicitud.Ramo, limite.Token);
         var recuperadas = contexto.Todos.Select(f => f.Id).ToList();
         var observaciones = new List<string>();
+        if (contexto.Aviso is { } aviso)
+        {
+            observaciones.Add(aviso);
+        }
+
         var kernel = CrearKernel(chat, mediador, solicitud.SiniestroId);
         var historia = new ChatHistory(Prompt.Sistema);
         historia.AddUserMessage(Prompt.Mensaje(solicitud, contexto));

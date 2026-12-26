@@ -62,9 +62,11 @@ public sealed class RecuperadorPorSignificado(IVectorizador vectorizador, IReadO
 
 /// <summary>
 /// Las dos búsquedas a la vez, juntadas por su lugar en cada lista (fusión de rangos recíprocos): los puntajes de BM25 y
-/// de un coseno no están en la misma escala, y los lugares sí se pueden sumar.
+/// de un coseno no están en la misma escala, y los lugares sí se pueden sumar. Si los vectores no llegan (el servicio no
+/// responde, tarda o contesta otra cosa), busca sólo por palabras y lo avisa: un triaje no se detiene por eso.
 /// </summary>
-public sealed class RecuperadorHibrido(RecuperadorBm25 palabras, RecuperadorPorSignificado significado)
+public sealed class RecuperadorHibrido(
+    RecuperadorBm25 palabras, RecuperadorPorSignificado significado, TimeSpan? tiempoMaximo = null)
     : IRecuperadorDeClausulas
 {
     // La constante de siempre (Cormack, Clarke y Büttcher, 2009). No se ajustó con estos casos.
@@ -73,7 +75,21 @@ public sealed class RecuperadorHibrido(RecuperadorBm25 palabras, RecuperadorPorS
     /// <inheritdoc />
     public async Task<ContextoRecuperado> BuscarAsync(string texto, Ramo ramo, CancellationToken ct)
     {
-        var porSignificado = await significado.OrdenarAsync(texto, ramo, ct);
+        IReadOnlyList<Fragmento> porSignificado;
+        using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limite.CancelAfter(tiempoMaximo ?? TimeSpan.FromSeconds(30));
+        try
+        {
+            porSignificado = await significado.OrdenarAsync(texto, ramo, limite.Token);
+        }
+        catch (Exception e) when (!ct.IsCancellationRequested)
+        {
+            return ContextoRecuperado.Con(palabras.Ordenar(texto, ramo)) with
+            {
+                Aviso = $"la búsqueda por significado no respondió ({e.GetType().Name}): se buscó sólo por palabras",
+            };
+        }
+
         var puntajes = porSignificado.Select((f, lugar) => (f, lugar)).ToDictionary(x => x.f.Id, x => 1 / (K + x.lugar + 1));
         foreach (var (f, lugar) in palabras.Ordenar(texto, ramo).Select((f, lugar) => (f, lugar)))
         {

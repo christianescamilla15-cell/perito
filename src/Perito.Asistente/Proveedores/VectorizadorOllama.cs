@@ -5,7 +5,7 @@ using Perito.Asistente.Recuperacion;
 namespace Perito.Asistente.Proveedores;
 
 /// <summary>Los vectores de un modelo que sirve Ollama. El texto le llega ya sin datos personales, como al de chat.</summary>
-public sealed class VectorizadorOllama(OllamaApiClient cliente, string modelo) : IVectorizador, IDisposable
+public sealed class VectorizadorOllama(OllamaApiClient cliente, string modelo) : IVectorizador
 {
     /// <inheritdoc />
     public string Modelo => modelo;
@@ -19,7 +19,4 @@ public sealed class VectorizadorOllama(OllamaApiClient cliente, string modelo) :
             : throw new InvalidOperationException(
                 $"Se pidieron {textos.Count} vectores y llegaron {respuesta.Embeddings.Count}.");
     }
-
-    /// <inheritdoc />
-    public void Dispose() => cliente.Dispose();
 }

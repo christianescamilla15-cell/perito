@@ -60,6 +60,8 @@ public static class Composicion
             Proveedor = proveedor,
             Modelo = cfg["Perito:Asistente:Modelo"] ?? (groq ? "openai/gpt-oss-120b" : "qwen2.5:1.5b"),
             Endpoint = cfg["Perito:Asistente:Endpoint"] ?? (groq ? Fabrica.EndpointDeGroq : "http://127.0.0.1:11434"),
+            ModeloDeVectores = cfg["Perito:Asistente:ModeloDeVectores"],
+            EndpointDeVectores = cfg["Perito:Asistente:EndpointDeVectores"] ?? "http://127.0.0.1:11434",
             // La llave de Groq se lee de un archivo con permisos 600, nunca de appsettings.
             Llave = groq
                 ? SecretoApi.LeerDeArchivo(Requerido(cfg["Perito:Asistente:ArchivoDeLlave"], "Perito:Asistente:ArchivoDeLlave"),

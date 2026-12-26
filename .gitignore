@@ -21,6 +21,9 @@ gitleaks.log
 sbom.spdx.json
 # Corridas de la evaluación que no son el informe versionado
 eval/corridas/
+# La página de demostración ya armada (herramientas/armar_demo.sh pagina)
+/pagina/
+/fotos/
 # ── Configuración local / secretos ────────────────────────────────────────
 .env
 .env.*

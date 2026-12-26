@@ -6,11 +6,16 @@ folios son ficticios (los correos usan los dominios reservados `example.*`).
 
 - `siniestros.jsonl`: un caso por línea. `pii` lista los datos personales que aparecen en la descripción: una prueba
   exige que ninguno llegue a un prompt.
+- `coloquial.jsonl`: 43 relatos más, como los contaría la gente («la trompa quedó hecha acordeón»), etiquetados antes de probar ninguna
+  búsqueda. Sólo miden **qué cláusulas encuentra** cada búsqueda.
+- `vectores/bge-m3.json`: los vectores de las 25 cláusulas y los 93 relatos, para medir sin red ni modelo. Cómo se rehacen:
+  [RUNBOOK](../RUNBOOK.md#vectores).
 - `polizas.json`: las cuatro carátulas que usan los casos (auto amplia y limitada, hogar completa y básica).
 - `umbrales.json`: la compuerta del CI (modelo extractivo) y lo que debe caer con el control negativo.
 - `informe/`: el resultado versionado de cada corrida (`perito-eval`). `extractivo.*` es la línea base determinista y
   la compuerta del CI; `groq.*` es la corrida con un LLM real (fecha, modelo, tokens, costo, latencia y la comparación
-  contra la línea base), que nunca corre en el CI ni es compuerta.
+  contra la línea base), que nunca corre en el CI ni es compuerta;
+  `busqueda.*` compara la búsqueda por palabras, por significado y las dos juntas.
 - `analisis-groq.md`: análisis escrito de los fallos del LLM real frente a la línea base, por tipo y con ejemplos.
 - `corridas/` (fuera de Git): salidas locales y la caché de casos que permite reanudar una corrida cortada por un límite.
 

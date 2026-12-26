@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Perito.Asistente;
 using Perito.Asistente.Proveedores;
+using Perito.Asistente.Recuperacion;
 
 namespace Perito.Evaluacion;
 
@@ -161,7 +162,7 @@ public static class Program
         TextWriter consola, HttpClient? transporte)
     {
         var cliente = transporte ?? new HttpClient { BaseAddress = servidor, Timeout = TimeSpan.FromMinutes(5) };
-        using var vectorizador = new VectorizadorOllama(new OllamaSharp.OllamaApiClient(cliente, ModeloDeVectores),
+        var vectorizador = new VectorizadorOllama(new OllamaSharp.OllamaApiClient(cliente, ModeloDeVectores),
             ModeloDeVectores);
         var textos = Busqueda.Textos(eval);
         var nuevos = await VectoresGuardados.CalcularAsync(vectorizador, a["motor"], textos);
