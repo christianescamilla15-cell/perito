@@ -346,11 +346,11 @@ public sealed class Evaluador(
     {
         public string? Sustituto { get; set; }
 
-        public ContextoRecuperado Buscar(string texto, Ramo ramo) => contexto switch
+        public Task<ContextoRecuperado> BuscarAsync(string texto, Ramo ramo, CancellationToken ct) => contexto switch
         {
-            Contexto.Normal => real.Buscar(texto, ramo),
-            Contexto.Vacio => ContextoRecuperado.Vacio,
-            _ => real.Buscar(Sustituto ?? throw new InvalidOperationException("sin sustituto"), ramo),
+            Contexto.Normal => real.BuscarAsync(texto, ramo, ct),
+            Contexto.Vacio => Task.FromResult(ContextoRecuperado.Vacio),
+            _ => real.BuscarAsync(Sustituto ?? throw new InvalidOperationException("sin sustituto"), ramo, ct),
         };
     }
 

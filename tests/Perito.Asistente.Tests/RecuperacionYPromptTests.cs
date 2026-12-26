@@ -35,13 +35,14 @@ public class RecuperacionYPromptTests
         Assert.Equal(raiz, Texto.Raiz(Texto.Normalizar(palabra)));
 
     [Fact]
-    public void La_recuperacion_respeta_el_ramo_y_las_cuotas()
+    public async Task La_recuperacion_respeta_el_ramo_y_las_cuotas()
     {
         var r = new RecuperadorBm25();
-        var hogar = r.Buscar("se rompió la tubería y el agua inundó la cocina; también robaron la televisión", Ramo.Hogar);
+        var hogar = await r.BuscarAsync("se rompió la tubería y el agua inundó la cocina; también robaron la televisión", Ramo.Hogar,
+            default);
         Assert.All(hogar.Todos, f => Assert.StartsWith("HOG-", f.Id, StringComparison.Ordinal));
-        Assert.InRange(hogar.Coberturas.Count, 1, RecuperadorBm25.CoberturasARecuperar);
-        Assert.InRange(hogar.Exclusiones.Count, 0, RecuperadorBm25.ExclusionesARecuperar);
+        Assert.InRange(hogar.Coberturas.Count, 1, ContextoRecuperado.CoberturasARecuperar);
+        Assert.InRange(hogar.Exclusiones.Count, 0, ContextoRecuperado.ExclusionesARecuperar);
         Assert.All(hogar.Coberturas, f => Assert.True(f.EsCobertura));
         Assert.All(hogar.Exclusiones, f => Assert.True(f.EsExclusion));
     }
@@ -51,26 +52,27 @@ public class RecuperacionYPromptTests
     [InlineData("Se llevaron mi camioneta, la robaron en la noche", Ramo.Auto, "AUT-2.2")]
     [InlineData("Estrellaron el parabrisas con una piedra", Ramo.Auto, "AUT-2.5")]
     [InlineData("Explotó el tanque de gas", Ramo.Hogar, "HOG-2.1-b")]
-    public void La_clausula_que_describe_el_hecho_sale_primero(string texto, Ramo ramo, string esperada) =>
-        Assert.Equal(esperada, new RecuperadorBm25().Buscar(texto, ramo).Coberturas[0].Id);
+    public async Task La_clausula_que_describe_el_hecho_sale_primero(string texto, Ramo ramo, string esperada) =>
+        Assert.Equal(esperada, (await new RecuperadorBm25().BuscarAsync(texto, ramo, default)).Coberturas[0].Id);
 
     [Fact]
-    public void Un_texto_sin_palabras_del_corpus_no_recupera_nada() =>
-        Assert.Empty(new RecuperadorBm25().Buscar("xyz qwerty", Ramo.Auto).Todos);
+    public async Task Un_texto_sin_palabras_del_corpus_no_recupera_nada() =>
+        Assert.Empty((await new RecuperadorBm25().BuscarAsync("xyz qwerty", Ramo.Auto, default)).Todos);
 
     [Fact]
-    public void La_recuperacion_es_determinista()
+    public async Task La_recuperacion_es_determinista()
     {
         const string texto = "Cayó granizo sobre el coche estacionado y quedó abollado";
-        var a = new RecuperadorBm25().Buscar(texto, Ramo.Auto).Todos.Select(f => f.Id);
-        var b = new RecuperadorBm25().Buscar(texto, Ramo.Auto).Todos.Select(f => f.Id);
+        var a = (await new RecuperadorBm25().BuscarAsync(texto, Ramo.Auto, default)).Todos.Select(f => f.Id);
+        var b = (await new RecuperadorBm25().BuscarAsync(texto, Ramo.Auto, default)).Todos.Select(f => f.Id);
         Assert.Equal(a, b);
     }
 
     [Fact]
-    public void El_prompt_se_lee_de_vuelta_con_ids_y_metadatos()
+    public async Task El_prompt_se_lee_de_vuelta_con_ids_y_metadatos()
     {
-        var contexto = new RecuperadorBm25().Buscar("me robaron el coche; ya tengo la denuncia", Ramo.Auto);
+        var contexto = await new RecuperadorBm25().BuscarAsync("me robaron el coche; ya tengo la denuncia", Ramo.Auto,
+            default);
         var texto = Seudonimizador.Seudonimizar("Me robaron el coche; ya tengo la denuncia.", []);
         var mensaje = Prompt.Mensaje(new SolicitudAlAsistente(Guid.NewGuid(), Ramo.Auto, texto), contexto);
 

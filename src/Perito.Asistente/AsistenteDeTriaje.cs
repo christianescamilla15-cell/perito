@@ -107,7 +107,7 @@ public sealed class AsistenteDeTriaje(
         var reloj = Stopwatch.StartNew();
         using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limite.CancelAfter(opciones.TiempoMaximo);
-        var contexto = recuperador.Buscar(solicitud.Descripcion.Texto, solicitud.Ramo);
+        var contexto = await recuperador.BuscarAsync(solicitud.Descripcion.Texto, solicitud.Ramo, limite.Token);
         var recuperadas = contexto.Todos.Select(f => f.Id).ToList();
         var observaciones = new List<string>();
         var kernel = CrearKernel(chat, mediador, solicitud.SiniestroId);

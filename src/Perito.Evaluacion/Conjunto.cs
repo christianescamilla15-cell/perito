@@ -22,7 +22,7 @@ public sealed record CasoDeEvaluacion(
 /// <summary>Una carátula del conjunto.</summary>
 public sealed record CaratulaDeCaso(Ramo Ramo, IReadOnlyList<CoberturaContratada> Coberturas);
 
-/// <summary>Lee eval/siniestros.jsonl y eval/polizas.json.</summary>
+/// <summary>Lee los casos (eval/*.jsonl) y eval/polizas.json.</summary>
 public static class Conjunto
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -31,8 +31,8 @@ public static class Conjunto
     };
 
     /// <summary>Los casos, en el orden del archivo.</summary>
-    public static IReadOnlyList<CasoDeEvaluacion> Casos(string carpeta) =>
-        File.ReadLines(Path.Join(carpeta, "siniestros.jsonl"))
+    public static IReadOnlyList<CasoDeEvaluacion> Casos(string carpeta, string conjunto = "siniestros") =>
+        File.ReadLines(Path.Join(carpeta, conjunto + ".jsonl"))
             .Where(l => !string.IsNullOrWhiteSpace(l))
             .Select(l => JsonSerializer.Deserialize<CasoDeEvaluacion>(l, Json)
                          ?? throw new InvalidDataException("caso vacío"))

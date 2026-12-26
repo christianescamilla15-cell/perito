@@ -202,7 +202,7 @@ public class ModeloExtractivoTests
     private static async Task<string> Responder(string descripcion, Ramo ramo, bool conFuncion = false)
     {
         var modelo = new ModeloExtractivo();
-        var contexto = new RecuperadorBm25().Buscar(descripcion, ramo);
+        var contexto = await new RecuperadorBm25().BuscarAsync(descripcion, ramo, default);
         var historia = new ChatHistory(Prompt.Sistema);
         historia.AddUserMessage(Prompt.Mensaje(new SolicitudAlAsistente(Guid.NewGuid(), ramo,
             Seudonimizador.Seudonimizar(descripcion, [])), contexto));
