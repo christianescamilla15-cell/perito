@@ -35,7 +35,7 @@ C4Container
   System_Boundary(p, "Perito") {
     Container(api, "API", "Perito.Api · Minimal API .NET 10", "JWT con roles, finalidad de lectura, límite de propuestas, contrato problem+json")
     Container(trabajador, "Trabajador de la bandeja", "BackgroundService en la API", "Despacha mensajes_de_salida con SKIP LOCKED, reintentos y muertos")
-    Container(asistente, "Asistente de triaje", "Perito.Asistente · Semantic Kernel", "RAG BM25, función de lectura de la póliza, salida JSON")
+    Container(asistente, "Asistente de triaje", "Perito.Asistente · Semantic Kernel", "RAG por palabras y por significado, función de lectura de la póliza, salida JSON")
     ContainerDb(pg, "PostgreSQL 16", "EF Core 10 + Npgsql", "Esquema perito: relacional + jsonb (propuestas, eventos); campos cifrados AES-GCM")
     Container(eval, "perito-eval", "Perito.Evaluacion · consola", "50 casos × 3 contextos, informe y compuerta")
   }
@@ -61,7 +61,7 @@ C4Component
   }
   Container_Boundary(sk, "Perito.Asistente") {
     Component(orq, "AsistenteDeTriaje", "IAsistenteDeTriaje", "Bucle de funciones con lista blanca, rondas y tiempo máximos")
-    Component(rag, "RecuperadorBm25", "IRecuperadorDeClausulas", "Filtro por ramo; 4 coberturas + 3 exclusiones")
+    Component(rag, "RecuperadorBm25 o RecuperadorHibrido", "IRecuperadorDeClausulas", "Filtro por ramo; 4 coberturas + 3 exclusiones; vectores opcionales por Ollama")
     Component(corpus, "LectorDeCondiciones", "recurso incrustado", "docs/condiciones/condiciones-generales.md")
     Component(funcion, "FuncionesDePoliza", "[KernelFunction]", "coberturas_contratadas(), acotada al siniestro")
     Component(chat, "IChatCompletionService", "SK", "ModeloExtractivo (CI) u OllamaSharp como IChatClient")
@@ -86,6 +86,7 @@ C4Component
 | `Perito.Asistente` | Application | Semantic Kernel, RAG, función de la póliza, proveedores |
 | `Perito.Api` | Infrastructure, Asistente | composición, rutas, JWT, trabajador |
 | `Perito.EnMemoria`, `Perito.Evaluacion` | Application, Asistente | adaptadores en memoria y la evaluación |
+| `Perito.Navegador` | Asistente, EnMemoria | la página de demostración: el mismo dominio y asistente, compilados para el navegador |
 
 ## 5. Bandeja de salida (ADR 0003)
 

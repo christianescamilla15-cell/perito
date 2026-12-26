@@ -95,8 +95,23 @@ public sealed record ContextoRecuperado(IReadOnlyList<Fragmento> Coberturas, IRe
     /// <summary>Todos los fragmentos, coberturas primero.</summary>
     public IReadOnlyList<Fragmento> Todos => [.. Coberturas, .. Exclusiones];
 
+    /// <summary>Algo que la persona debe saber de esta búsqueda; queda en las observaciones de la propuesta.</summary>
+    public string? Aviso { get; init; }
+
     /// <summary>Contexto vacío (control negativo).</summary>
     public static ContextoRecuperado Vacio { get; } = new([], []);
+
+    /// <summary>Cuántas cláusulas de cobertura se recuperan.</summary>
+    public const int CoberturasARecuperar = 4;
+
+    /// <summary>Cuántas cláusulas de exclusión se recuperan.</summary>
+    public const int ExclusionesARecuperar = 3;
+
+    /// <summary>Las primeras de cada clase, de una lista que ya viene de la mejor a la peor. Las cuotas van separadas:
+    /// si no, una descripción con muchas coberturas parecidas dejaría fuera la exclusión que hay que verificar.</summary>
+    public static ContextoRecuperado Con(IReadOnlyList<Fragmento> ordenadas) => new(
+        [.. ordenadas.Where(f => f.EsCobertura).Take(CoberturasARecuperar)],
+        [.. ordenadas.Where(f => f.EsExclusion).Take(ExclusionesARecuperar)]);
 }
 
 /// <summary>Recupera cláusulas para una descripción. Intercambiable: la evaluación lo sustituye para el control
@@ -104,7 +119,7 @@ public sealed record ContextoRecuperado(IReadOnlyList<Fragmento> Coberturas, IRe
 public interface IRecuperadorDeClausulas
 {
     /// <summary>Las mejores cláusulas del ramo para el texto.</summary>
-    ContextoRecuperado Buscar(string texto, Ramo ramo);
+    Task<ContextoRecuperado> BuscarAsync(string texto, Ramo ramo, CancellationToken ct);
 }
 
 /// <summary>
@@ -114,12 +129,6 @@ public interface IRecuperadorDeClausulas
 /// </summary>
 public sealed class RecuperadorBm25 : IRecuperadorDeClausulas
 {
-    /// <summary>Cuántas cláusulas de cobertura se recuperan.</summary>
-    public const int CoberturasARecuperar = 4;
-
-    /// <summary>Cuántas cláusulas de exclusión se recuperan.</summary>
-    public const int ExclusionesARecuperar = 3;
-
     private const double K1 = 1.2;
     private const double B = 0.75;
 
@@ -147,17 +156,17 @@ public sealed class RecuperadorBm25 : IRecuperadorDeClausulas
     }
 
     /// <inheritdoc />
-    public ContextoRecuperado Buscar(string texto, Ramo ramo)
+    public Task<ContextoRecuperado> BuscarAsync(string texto, Ramo ramo, CancellationToken ct) =>
+        Task.FromResult(ContextoRecuperado.Con(Ordenar(texto, ramo)));
+
+    /// <summary>Las cláusulas del ramo que comparten alguna palabra con el texto, de la mejor a la peor.</summary>
+    internal IReadOnlyList<Fragmento> Ordenar(string texto, Ramo ramo)
     {
         var consulta = Texto.Raices(texto).Distinct().ToList();
-        var delRamo = _indice.Where(x => x.Fragmento.Ramo == ramo.ToString())
+        return [.. _indice.Where(x => x.Fragmento.Ramo == ramo.ToString())
             .Select(x => (x.Fragmento, Puntaje: Puntaje(consulta, x.Frecuencias, x.Largo), x.Orden))
             .Where(x => x.Puntaje > 0)
-            .OrderByDescending(x => x.Puntaje).ThenBy(x => x.Orden)
-            .ToList();
-        return new ContextoRecuperado(
-            delRamo.Where(x => x.Fragmento.EsCobertura).Take(CoberturasARecuperar).Select(x => x.Fragmento).ToList(),
-            delRamo.Where(x => x.Fragmento.EsExclusion).Take(ExclusionesARecuperar).Select(x => x.Fragmento).ToList());
+            .OrderByDescending(x => x.Puntaje).ThenBy(x => x.Orden).Select(x => x.Fragmento)];
     }
 
     private double Puntaje(IEnumerable<string> consulta, Dictionary<string, int> frecuencias, int largo)

@@ -11,6 +11,10 @@
     <ProjectReference Include="..\..\src\Perito.Evaluacion\Perito.Evaluacion.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- La página corre en el navegador y estas pruebas no: comparten el código, no el ensamblado. -->
+    <Compile Include="..\..\src\Perito.Navegador\Demostracion.cs" Link="Demostracion.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

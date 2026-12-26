@@ -2,8 +2,9 @@
 
 ## Despliegue
 
-**No hay despliegue en la etapa 1**: no hay imagen de contenedor, ambiente ni pipeline de entrega. El CI compila,
-prueba, evalúa y escanea cada cambio. La imagen, el despliegue por pipeline con prueba de humo y la reversa ensayada
+**La API no está desplegada**: no hay imagen de contenedor, ambiente ni pipeline de entrega. Lo público es la
+[página de demostración](#página-de-demostración), que no tiene servidor. El CI compila, prueba, evalúa y escanea cada
+cambio. La imagen, el despliegue por pipeline con prueba de humo y la reversa ensayada
 son la etapa 3 de [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Correr la API en local
@@ -37,6 +38,45 @@ Al terminar: `docker rm -f -v perito-pg` (también su volumen).
 
 Con Ollama en lugar de la línea base: `export Perito__Asistente__Proveedor=ollama Perito__Asistente__Modelo=qwen2.5:1.5b`
 y un `ollama serve` local con ese modelo descargado.
+
+## Página de demostración
+
+`demo/` más el programa compilado para el navegador (`src/Perito.Navegador`): archivos fijos, sin servidor ni base.
+
+```bash
+herramientas/armar_demo.sh /tmp/perito-pagina                     # carpeta nueva; ~14 MB, unos 4 MB comprimidos
+python3 herramientas_ci/visitar_demo.py /tmp/perito-pagina        # la recorre en Chrome, en español y en inglés
+```
+
+Se publica esa carpeta tal cual; `vercel.json` trae sus encabezados. Los ejemplos salen de la evaluación. Si cambia un caso,
+una cláusula o un informe, las pruebas de `PaginaTests` fallan; los datos se rehacen con
+`PERITO_REGENERAR_DEMO=1 dotnet test tests/Perito.Asistente.Tests` (esa vez dos pruebas fallan a propósito, para que nadie lo
+deje puesto) y se versionan.
+
+El SDK de la página está fijo en `src/Perito.Navegador/global.json`, porque su candado depende de la versión exacta. Para
+subirlo: cambiar el número, `dotnet restore --force-evaluate` en esa carpeta y versionar el candado.
+
+## Vectores
+
+Por omisión el asistente busca por palabras. Para que además busque por significado hace falta Ollama con `bge-m3` (1.2 GB):
+
+```bash
+ollama pull bge-m3
+export Perito__Asistente__ModeloDeVectores=bge-m3
+export Perito__Asistente__EndpointDeVectores=http://127.0.0.1:11434
+```
+
+Si Ollama no responde en 30 s, la propuesta sale igual, con lo que encontró por palabras, y lo dice en sus observaciones.
+
+Los de la evaluación están guardados en `eval/vectores/bge-m3.json`. **Si cambia el texto de una cláusula o de un caso, hay que
+volver a calcularlos**: el flujo `vectores` de GitHub corre en ese mismo PR, falla y deja los nuevos como artefacto; se bajan y
+se versionan. A mano, con Ollama en la máquina:
+
+```bash
+dotnet run --project src/Perito.Evaluacion -c Release -- --vectores http://127.0.0.1:11434 --motor "Ollama 0.40.26" \
+  --salida eval/vectores/bge-m3.json
+dotnet run --project src/Perito.Evaluacion -c Release -- --busqueda eval/informe      # el informe que sale de ellos
+```
 
 ## Evaluación del asistente
 
@@ -82,4 +122,6 @@ en el mismo commit (el CI exige que coincidan).
 | 409 `conflicto` | otro cambio guardó el mismo siniestro primero | volver a consultar y repetir la acción |
 | El tablero no se mueve | trabajador apagado (`Perito__Salida__Habilitada=false`) o mensajes muertos | `SELECT id, tipo, intentos, ultimo_error FROM perito.mensajes_de_salida WHERE muerto;` corregir la causa y reencolar con `UPDATE perito.mensajes_de_salida SET muerto = false, intentos = 0, siguiente_intento = NULL WHERE id = …;` (el consumidor es idempotente) |
 | 429 al pedir propuestas | límite por usuario y minuto | esperar o subir `Perito__LimiteDePropuestasPorMinuto` |
+| La propuesta dice «la búsqueda por significado no respondió» | Ollama caído, lento o sin `bge-m3` | `curl 127.0.0.1:11434/api/tags`; mientras tanto se busca por palabras |
+| «No hay vector guardado de …» en la evaluación | cambió un texto y no sus vectores | [Vectores](#vectores) |
 | Propuestas vacías con Ollama | servidor caído o modelo sin descargar | `curl 127.0.0.1:11434/api/tags`; las observaciones de la propuesta dicen qué falló |

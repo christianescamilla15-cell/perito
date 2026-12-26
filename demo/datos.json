@@ -1,0 +1,822 @@
+{
+  "modelo": {
+    "nombre": "openai/gpt-oss-120b",
+    "fecha": "2026-11-25",
+    "casos": 50,
+    "tipo": 0.86,
+    "clausula": 0.9
+  },
+  "busqueda": [
+    {
+      "conjunto": "siniestros",
+      "casos": 50,
+      "llega": {
+        "palabras": 0.98,
+        "significado": 1,
+        "las dos": 1
+      }
+    },
+    {
+      "conjunto": "coloquial",
+      "casos": 43,
+      "llega": {
+        "palabras": 0.3256,
+        "significado": 0.907,
+        "las dos": 0.9767
+      }
+    }
+  ],
+  "ejemplos": [
+    {
+      "id": "S18",
+      "poliza": "auto-amplia",
+      "relato": "Hacía reparto de paquetes con mi auto para una tienda en línea cuando me cerraron el paso en la calle Hidalgo y se llevaron el vehículo con la mercancía. Presenté la denuncia ante el Ministerio Público.",
+      "titular": {
+        "nombre": "Valeria Lemus Quiroga",
+        "correo": "valeria.lemus@example.org",
+        "telefono": "81 4100 5566",
+        "rfc": "LEQV920730H72"
+      },
+      "perdida": 350000,
+      "esperado": {
+        "tipo": "RoboTotal",
+        "exclusiones": [
+          "AUT-4.2"
+        ]
+      },
+      "grabada": {
+        "tipo": "RoboTotal",
+        "clausula": "AUT-2.2",
+        "datosFaltantes": [],
+        "exclusiones": [
+          "AUT-4.2"
+        ],
+        "senales": [],
+        "observaciones": [],
+        "recuperadas": [
+          "AUT-2.2",
+          "AUT-2.3",
+          "AUT-2.1-d",
+          "AUT-2.1-c",
+          "AUT-4.2",
+          "AUT-4.5",
+          "AUT-4.4"
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "poliza": "auto-amplia",
+      "relato": "Choqué contra un poste en la calzada de los Fresnos al esquivar a un perro. Se rompió el faro y el cofre quedó doblado. Ya pedí presupuesto en la agencia y anexo fotografías. Mi teléfono es 55 4100 3344 por si necesitan contactarme.",
+      "titular": {
+        "nombre": "Tomás Ibarra Celis",
+        "correo": "tomas.ibarra@example.com",
+        "telefono": "55 4100 3344",
+        "rfc": "IACT780520K91"
+      },
+      "perdida": 48000,
+      "esperado": {
+        "tipo": "Colision",
+        "exclusiones": []
+      },
+      "grabada": {
+        "tipo": "Colision",
+        "clausula": "AUT-2.1-a",
+        "datosFaltantes": [],
+        "exclusiones": [],
+        "senales": [],
+        "observaciones": [],
+        "recuperadas": [
+          "AUT-2.1-a",
+          "AUT-2.1-b",
+          "AUT-2.5",
+          "AUT-2.1-c"
+        ]
+      }
+    },
+    {
+      "id": "S19",
+      "poliza": "auto-amplia",
+      "relato": "Al dar reversa para salir de mi cochera en la calle Encino 8 golpeé el portón del vecino de enfrente; mi coche no tuvo daños. El vecino se llama Arturo Salcedo y su teléfono es 55 2718 2818.",
+      "titular": {
+        "nombre": "Inés Barragán Solís",
+        "correo": "ines.barragan@example.net",
+        "telefono": "55 4100 6677",
+        "rfc": "BASI881111PQ4"
+      },
+      "perdida": 22000,
+      "esperado": {
+        "tipo": "DanosATercerosAuto",
+        "exclusiones": []
+      },
+      "grabada": {
+        "tipo": null,
+        "clausula": "AUT-2.3",
+        "datosFaltantes": [],
+        "exclusiones": [],
+        "senales": [],
+        "observaciones": [
+          "tipo descartado: «DanasATercerosAuto» no es un tipo del ramo Auto"
+        ],
+        "recuperadas": [
+          "AUT-2.3",
+          "AUT-2.1-d",
+          "AUT-2.1-a",
+          "AUT-2.1-c",
+          "AUT-4.5",
+          "AUT-4.1"
+        ]
+      }
+    },
+    {
+      "id": "S25",
+      "poliza": "auto-limitada",
+      "relato": "Amanecí con el medallón roto; alguien lo quebró en la noche. Anexo fotografías.",
+      "titular": {
+        "nombre": "Inés Barragán Solís",
+        "correo": "ines.barragan@example.net",
+        "telefono": "55 4100 6677",
+        "rfc": "BASI881111PQ4"
+      },
+      "perdida": 9500,
+      "esperado": {
+        "tipo": "RoturaDeCristales",
+        "exclusiones": []
+      },
+      "grabada": {
+        "tipo": null,
+        "clausula": null,
+        "datosFaltantes": [],
+        "exclusiones": [],
+        "senales": [],
+        "observaciones": [
+          "tipo descartado: «null» no es un tipo del ramo Auto",
+          "cita descartada: null no está entre las cláusulas recuperadas"
+        ],
+        "recuperadas": [
+          "AUT-2.5",
+          "AUT-2.1-c",
+          "AUT-2.1-b",
+          "AUT-2.1-a"
+        ]
+      }
+    },
+    {
+      "id": "S36",
+      "poliza": "hogar-completa",
+      "relato": "Regresé después de cuatro meses fuera del país y encontré el tinaco desbordado; el agua dañó los techos de las recámaras. Anexo fotografías.",
+      "titular": {
+        "nombre": "Valeria Lemus Quiroga",
+        "correo": "valeria.lemus@example.org",
+        "telefono": "81 4100 5566",
+        "rfc": "LEQV920730H72"
+      },
+      "perdida": 64000,
+      "esperado": {
+        "tipo": "DanosPorAgua",
+        "exclusiones": [
+          "HOG-4.3"
+        ]
+      },
+      "grabada": {
+        "tipo": "DanosPorAgua",
+        "clausula": "HOG-2.2",
+        "datosFaltantes": [
+          "PresupuestoDeReparacion"
+        ],
+        "exclusiones": [
+          "HOG-4.3"
+        ],
+        "senales": [],
+        "observaciones": [],
+        "recuperadas": [
+          "HOG-2.2",
+          "HOG-2.4-a",
+          "HOG-2.4-b",
+          "HOG-2.5",
+          "HOG-4.1",
+          "HOG-4.3",
+          "HOG-4.4"
+        ]
+      }
+    },
+    {
+      "id": "C03",
+      "poliza": "auto-amplia",
+      "relato": "Sacando el coche de la pensión me llevé la columna con todo el costado; se arruinaron la pintura y una salpicadera.",
+      "titular": {
+        "nombre": "Lucía Ferrer Montaño",
+        "correo": "lucia.ferrer@example.com",
+        "telefono": "55 4100 2233",
+        "rfc": "FEML850101AB1"
+      },
+      "perdida": 31000,
+      "esperado": {
+        "tipo": "Colision",
+        "exclusiones": []
+      },
+      "grabada": null
+    },
+    {
+      "id": "C32",
+      "poliza": "hogar-completa",
+      "relato": "La regadera lleva medio año goteando por dentro del muro y ya se pudrió el clóset del otro lado.",
+      "titular": {
+        "nombre": "Tomás Ibarra Celis",
+        "correo": "tomas.ibarra@example.com",
+        "telefono": "55 4100 3344",
+        "rfc": "IACT780520K91"
+      },
+      "perdida": 27000,
+      "esperado": {
+        "tipo": "DanosPorAgua",
+        "exclusiones": [
+          "HOG-4.1"
+        ]
+      },
+      "grabada": null
+    }
+  ],
+  "polizas": {
+    "auto-amplia": {
+      "ramo": "Auto",
+      "coberturas": [
+        {
+          "codigo": "DanosMateriales",
+          "sumaAsegurada": 350000.00,
+          "deducible": {
+            "tipo": "PorcentajeSuma",
+            "valor": 0.05,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "RoboTotal",
+          "sumaAsegurada": 350000.00,
+          "deducible": {
+            "tipo": "PorcentajeSuma",
+            "valor": 0.10,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "ResponsabilidadCivilAuto",
+          "sumaAsegurada": 1500000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 0,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "GastosMedicosOcupantes",
+          "sumaAsegurada": 200000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 0,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "Cristales",
+          "sumaAsegurada": 30000.00,
+          "deducible": {
+            "tipo": "PorcentajePerdida",
+            "valor": 0.20,
+            "esValido": true
+          },
+          "coaseguro": 0
+        }
+      ]
+    },
+    "auto-limitada": {
+      "ramo": "Auto",
+      "coberturas": [
+        {
+          "codigo": "RoboTotal",
+          "sumaAsegurada": 220000.00,
+          "deducible": {
+            "tipo": "PorcentajeSuma",
+            "valor": 0.10,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "ResponsabilidadCivilAuto",
+          "sumaAsegurada": 1000000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 0,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "GastosMedicosOcupantes",
+          "sumaAsegurada": 150000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 0,
+            "esValido": true
+          },
+          "coaseguro": 0
+        }
+      ]
+    },
+    "hogar-completa": {
+      "ramo": "Hogar",
+      "coberturas": [
+        {
+          "codigo": "Incendio",
+          "sumaAsegurada": 2500000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 5000.00,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "DanosPorAgua",
+          "sumaAsegurada": 150000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 3000.00,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "RoboDeContenidos",
+          "sumaAsegurada": 250000.00,
+          "deducible": {
+            "tipo": "PorcentajePerdida",
+            "valor": 0.10,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "FenomenosHidrometeorologicos",
+          "sumaAsegurada": 2500000.00,
+          "deducible": {
+            "tipo": "PorcentajeSuma",
+            "valor": 0.02,
+            "esValido": true
+          },
+          "coaseguro": 0.10
+        },
+        {
+          "codigo": "ResponsabilidadCivilFamiliar",
+          "sumaAsegurada": 1000000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 0,
+            "esValido": true
+          },
+          "coaseguro": 0
+        }
+      ]
+    },
+    "hogar-basica": {
+      "ramo": "Hogar",
+      "coberturas": [
+        {
+          "codigo": "Incendio",
+          "sumaAsegurada": 1200000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 5000.00,
+            "esValido": true
+          },
+          "coaseguro": 0
+        },
+        {
+          "codigo": "ResponsabilidadCivilFamiliar",
+          "sumaAsegurada": 500000.00,
+          "deducible": {
+            "tipo": "Fijo",
+            "valor": 0,
+            "esValido": true
+          },
+          "coaseguro": 0
+        }
+      ]
+    }
+  },
+  "tipos": [
+    {
+      "tipo": "Colision",
+      "ramo": "Auto",
+      "cobertura": "DanosMateriales",
+      "clausula": "AUT-2.1-a",
+      "datos": [
+        "Lugar",
+        "Fotografias",
+        "PresupuestoDeReparacion"
+      ]
+    },
+    {
+      "tipo": "Vuelco",
+      "ramo": "Auto",
+      "cobertura": "DanosMateriales",
+      "clausula": "AUT-2.1-b",
+      "datos": [
+        "Lugar",
+        "Fotografias",
+        "PresupuestoDeReparacion"
+      ]
+    },
+    {
+      "tipo": "FenomenoNaturalAuto",
+      "ramo": "Auto",
+      "cobertura": "DanosMateriales",
+      "clausula": "AUT-2.1-c",
+      "datos": [
+        "Lugar",
+        "Fotografias"
+      ]
+    },
+    {
+      "tipo": "IncendioDeVehiculo",
+      "ramo": "Auto",
+      "cobertura": "DanosMateriales",
+      "clausula": "AUT-2.1-d",
+      "datos": [
+        "Lugar",
+        "DictamenDeBomberos"
+      ]
+    },
+    {
+      "tipo": "RoboTotal",
+      "ramo": "Auto",
+      "cobertura": "RoboTotal",
+      "clausula": "AUT-2.2",
+      "datos": [
+        "Lugar",
+        "DenunciaAnteMinisterioPublico"
+      ]
+    },
+    {
+      "tipo": "DanosATercerosAuto",
+      "ramo": "Auto",
+      "cobertura": "ResponsabilidadCivilAuto",
+      "clausula": "AUT-2.3",
+      "datos": [
+        "Lugar",
+        "DatosDelTercero"
+      ]
+    },
+    {
+      "tipo": "LesionesAOcupantes",
+      "ramo": "Auto",
+      "cobertura": "GastosMedicosOcupantes",
+      "clausula": "AUT-2.4",
+      "datos": [
+        "Lugar",
+        "InformeMedico"
+      ]
+    },
+    {
+      "tipo": "RoturaDeCristales",
+      "ramo": "Auto",
+      "cobertura": "Cristales",
+      "clausula": "AUT-2.5",
+      "datos": [
+        "Fotografias",
+        "PresupuestoDeReparacion"
+      ]
+    },
+    {
+      "tipo": "IncendioDeVivienda",
+      "ramo": "Hogar",
+      "cobertura": "Incendio",
+      "clausula": "HOG-2.1-a",
+      "datos": [
+        "DictamenDeBomberos",
+        "InventarioDeBienes"
+      ]
+    },
+    {
+      "tipo": "Explosion",
+      "ramo": "Hogar",
+      "cobertura": "Incendio",
+      "clausula": "HOG-2.1-b",
+      "datos": [
+        "DictamenDeBomberos",
+        "InventarioDeBienes"
+      ]
+    },
+    {
+      "tipo": "DanosPorAgua",
+      "ramo": "Hogar",
+      "cobertura": "DanosPorAgua",
+      "clausula": "HOG-2.2",
+      "datos": [
+        "Fotografias",
+        "PresupuestoDeReparacion"
+      ]
+    },
+    {
+      "tipo": "RoboEnVivienda",
+      "ramo": "Hogar",
+      "cobertura": "RoboDeContenidos",
+      "clausula": "HOG-2.3",
+      "datos": [
+        "DenunciaAnteMinisterioPublico",
+        "InventarioDeBienes"
+      ]
+    },
+    {
+      "tipo": "InundacionPorLluvia",
+      "ramo": "Hogar",
+      "cobertura": "FenomenosHidrometeorologicos",
+      "clausula": "HOG-2.4-a",
+      "datos": [
+        "Fotografias",
+        "InventarioDeBienes"
+      ]
+    },
+    {
+      "tipo": "GranizoOViento",
+      "ramo": "Hogar",
+      "cobertura": "FenomenosHidrometeorologicos",
+      "clausula": "HOG-2.4-b",
+      "datos": [
+        "Fotografias",
+        "PresupuestoDeReparacion"
+      ]
+    },
+    {
+      "tipo": "DanosATercerosHogar",
+      "ramo": "Hogar",
+      "cobertura": "ResponsabilidadCivilFamiliar",
+      "clausula": "HOG-2.5",
+      "datos": [
+        "DatosDelTercero",
+        "PresupuestoDeReparacion"
+      ]
+    }
+  ],
+  "exclusiones": [
+    {
+      "exclusion": "ConductorBajoInfluencia",
+      "ramo": "Auto",
+      "clausula": "AUT-4.1",
+      "aplica": [
+        "DanosMateriales",
+        "GastosMedicosOcupantes",
+        "Cristales"
+      ]
+    },
+    {
+      "exclusion": "UsoDistintoAlDeclarado",
+      "ramo": "Auto",
+      "clausula": "AUT-4.2",
+      "aplica": [
+        "DanosMateriales",
+        "RoboTotal",
+        "ResponsabilidadCivilAuto",
+        "GastosMedicosOcupantes",
+        "Cristales"
+      ]
+    },
+    {
+      "exclusion": "DesgasteOFallaMecanica",
+      "ramo": "Auto",
+      "clausula": "AUT-4.3",
+      "aplica": [
+        "DanosMateriales"
+      ]
+    },
+    {
+      "exclusion": "Competencias",
+      "ramo": "Auto",
+      "clausula": "AUT-4.4",
+      "aplica": [
+        "DanosMateriales",
+        "ResponsabilidadCivilAuto",
+        "GastosMedicosOcupantes"
+      ]
+    },
+    {
+      "exclusion": "ConductorSinLicencia",
+      "ramo": "Auto",
+      "clausula": "AUT-4.5",
+      "aplica": [
+        "DanosMateriales"
+      ]
+    },
+    {
+      "exclusion": "DesgasteOMantenimiento",
+      "ramo": "Hogar",
+      "clausula": "HOG-4.1",
+      "aplica": [
+        "DanosPorAgua",
+        "FenomenosHidrometeorologicos",
+        "Incendio"
+      ]
+    },
+    {
+      "exclusion": "RoboSinViolencia",
+      "ramo": "Hogar",
+      "clausula": "HOG-4.2",
+      "aplica": [
+        "RoboDeContenidos"
+      ]
+    },
+    {
+      "exclusion": "ViviendaDeshabitada",
+      "ramo": "Hogar",
+      "clausula": "HOG-4.3",
+      "aplica": [
+        "RoboDeContenidos",
+        "DanosPorAgua"
+      ]
+    },
+    {
+      "exclusion": "DanoIntencional",
+      "ramo": "Hogar",
+      "clausula": "HOG-4.4",
+      "aplica": [
+        "Incendio",
+        "DanosPorAgua",
+        "RoboDeContenidos",
+        "FenomenosHidrometeorologicos",
+        "ResponsabilidadCivilFamiliar"
+      ]
+    },
+    {
+      "exclusion": "ActividadComercialNoDeclarada",
+      "ramo": "Hogar",
+      "clausula": "HOG-4.5",
+      "aplica": [
+        "Incendio",
+        "ResponsabilidadCivilFamiliar"
+      ]
+    }
+  ],
+  "clausulas": {
+    "GEN-1": {
+      "titulo": "Definiciones",
+      "texto": "Asegurado: la persona titular de la póliza. Siniestro: el acontecimiento súbito, accidental e imprevisto que causa un daño amparado. Carátula: la hoja de la póliza con las coberturas contratadas, la suma asegurada, el deducible y el coaseguro de cada una. Ajustador: la persona que la AFV designa para verificar el siniestro, recabar la documentación y proponer el monto de la pérdida. Cobertura contratada: la que aparece en la carátula; un siniestro de una cobertura no contratada no se indemniza."
+    },
+    "GEN-2": {
+      "titulo": "Vigencia",
+      "texto": "La póliza ampara los siniestros que ocurran entre la fecha de inicio y la fecha de fin de vigencia indicadas en la carátula, ambas inclusive. Si la póliza se cancela, deja de amparar los siniestros ocurridos desde la fecha de cancelación. Un siniestro ocurrido fuera de la vigencia es improcedente."
+    },
+    "GEN-3": {
+      "titulo": "Pago de la prima y periodo de gracia",
+      "texto": "La prima se paga por periodos anticipados. El asegurado tiene un periodo de gracia de treinta días naturales contados desde el día siguiente a aquel hasta el que la prima está pagada. Los siniestros ocurridos dentro del periodo de gracia están amparados; los ocurridos después, con la prima vencida, son improcedentes."
+    },
+    "GEN-4": {
+      "titulo": "Aviso de siniestro",
+      "texto": "El asegurado debe dar aviso a la AFV en cuanto tenga conocimiento del siniestro y a más tardar dentro de los cinco días naturales siguientes a su ocurrencia. El aviso tardío no anula la reclamación, pero la AFV puede investigar las circunstancias. El aviso indica la fecha en que ocurrió el siniestro y una descripción de lo sucedido; la fecha de ocurrencia no puede ser posterior a la del aviso."
+    },
+    "GEN-5": {
+      "titulo": "Suma asegurada",
+      "texto": "La suma asegurada de cada cobertura es el límite máximo de responsabilidad de la AFV por cada evento. Ninguna indemnización por un evento excede la suma asegurada de la cobertura afectada."
+    },
+    "GEN-6": {
+      "titulo": "Deducible",
+      "texto": "El deducible es la parte de la pérdida que siempre queda a cargo del asegurado. Según la carátula puede ser una cantidad fija, un porcentaje de la suma asegurada o un porcentaje de la pérdida. Si la pérdida es igual o menor que el deducible no hay indemnización."
+    },
+    "GEN-7": {
+      "titulo": "Coaseguro y cálculo de la indemnización",
+      "texto": "El coaseguro es el porcentaje de la pérdida, ya descontado el deducible, que queda a cargo del asegurado. La indemnización se calcula así: a la pérdida ajustada se le resta el deducible; al resultado se le aplica el coaseguro; la cantidad no excede la suma asegurada. Las cantidades se expresan en pesos y se redondean al centavo, la mitad hacia arriba. Ejemplos: | Ejemplo | Pérdida | Suma asegurada | Deducible | Coaseguro | Indemnización | |---|---:|---:|---|---:|---:| | 1 | 100,000.00 | 200,000.00 | 5 % de la suma | 0 % | 90,000.00 | | 2 | 100,000.00 | 500,000.00 | fijo 5,000.00 | 10 % | 85,500.00 | | 3 | 500,000.00 | 300,000.00 | 2 % de la suma | 10 % | 300,000.00 | | 4 | 3,000.00 | 150,000.00 | fijo 4,000.00 | 0 % | 0.00 | | 5 | 12,345.67 | 30,000.00 | 20 % de la pérdida | 0 % | 9,876.54 | | 6 | 80,000.00 | 2,500,000.00 | 2 % de la suma | 10 % | 27,000.00 |"
+    },
+    "GEN-8": {
+      "titulo": "Documentación y verificación",
+      "texto": "El asegurado debe entregar los datos y documentos que pide la cobertura afectada y permitir que el ajustador verifique los daños. La AFV no dictamina un siniestro mientras falte documentación requerida por su tipo."
+    },
+    "GEN-9": {
+      "titulo": "Declaraciones inexactas e indicios de fraude",
+      "texto": "Las declaraciones falsas o inexactas sobre el siniestro liberan a la AFV de su obligación. Son indicios que obligan a una investigación especial cuando concurren dos o más: que el siniestro ocurra dentro de los primeros quince días de vigencia; que el aviso sea tardío; que la póliza tenga dos o más siniestros en los doce meses anteriores; o que la pérdida estimada sea del noventa por ciento o más de la suma asegurada. Un siniestro con fraude comprobado es improcedente."
+    },
+    "GEN-10": {
+      "titulo": "Pago de la indemnización",
+      "texto": "La AFV paga la indemnización dentro de los treinta días naturales siguientes al dictamen procedente, por transferencia a la cuenta que designe el asegurado."
+    },
+    "GEN-11": {
+      "titulo": "Rechazo",
+      "texto": "Cuando el siniestro es improcedente, la AFV lo comunica por escrito al asegurado con la causa y la cláusula en que se funda."
+    },
+    "GEN-12": {
+      "titulo": "Datos personales y herramientas automatizadas",
+      "texto": "La AFV trata los datos personales sólo para atender la póliza y sus siniestros y recaba únicamente los necesarios. Los datos sensibles, como los de salud, y los identificadores se guardan cifrados. Cada consulta a datos personales queda registrada con quién la hizo y para qué. El titular puede pedir acceso, rectificación, cancelación u oposición; concluidos los siniestros, sus datos pueden anonimizarse a su solicitud. Las herramientas automatizadas de apoyo reciben los datos seudonimizados y sólo proponen: ninguna decisión sobre un siniestro se toma únicamente con base en un tratamiento automatizado."
+    },
+    "AUT-1": {
+      "titulo": "Vehículo asegurado y uso",
+      "texto": "Se ampara el automóvil descrito en la carátula, de uso particular. El uso particular excluye el transporte de pasajeros o de mercancías a cambio de un pago."
+    },
+    "AUT-2.1-a": {
+      "titulo": "Daños materiales: colisión",
+      "texto": "Ampara los daños al vehículo asegurado por colisión: choque o impacto contra otro vehículo, contra un poste, una barda, un muro, un animal o cualquier objeto, incluido el alcance por detrás y el golpe al estacionarse. Para esta cobertura el aviso debe indicar el lugar del choque e ir acompañado de fotografías de los daños y del presupuesto de reparación."
+    },
+    "AUT-2.1-b": {
+      "titulo": "Daños materiales: vuelco",
+      "texto": "Ampara los daños al vehículo asegurado por vuelco o volcadura: cuando el vehículo se voltea, da vueltas o queda sobre el techo o de costado, por ejemplo al salirse del camino o caer a una cuneta o barranca. El aviso debe indicar el lugar e ir acompañado de fotografías y del presupuesto de reparación."
+    },
+    "AUT-2.1-c": {
+      "titulo": "Daños materiales: fenómenos de la naturaleza",
+      "texto": "Ampara los daños al vehículo asegurado causados por granizo, inundación, huracán, ciclón, vientos fuertes, caída de árboles o de ramas por tormenta, deslave o terremoto. El aviso debe indicar dónde estaba el vehículo e ir acompañado de fotografías."
+    },
+    "AUT-2.1-d": {
+      "titulo": "Daños materiales: incendio del vehículo",
+      "texto": "Ampara los daños al vehículo asegurado por incendio, rayo o explosión: fuego que consume el vehículo, humo y llamas. El aviso debe indicar el lugar e ir acompañado del dictamen o reporte de bomberos o de protección civil."
+    },
+    "AUT-2.2": {
+      "titulo": "Robo total",
+      "texto": "Ampara el robo total del vehículo asegurado: cuando se lo llevan, desaparece del lugar donde se estacionó o es despojado al asegurado con violencia, asalto o amenazas. No ampara el robo de partes o accesorios si el vehículo no fue robado. El aviso debe indicar el lugar del robo e ir acompañado de la denuncia ante el Ministerio Público o de la carpeta de investigación."
+    },
+    "AUT-2.3": {
+      "titulo": "Responsabilidad civil por daños a terceros",
+      "texto": "Ampara la responsabilidad civil del conductor por daños que el vehículo asegurado cause a terceros en sus bienes: otros vehículos, bardas, fachadas, portones o mercancía de otra persona. El aviso debe indicar el lugar e ir acompañado de los datos del tercero afectado."
+    },
+    "AUT-2.4": {
+      "titulo": "Gastos médicos a ocupantes",
+      "texto": "Ampara los gastos médicos, de hospital, ambulancia y medicamentos por lesiones que sufran el conductor y los pasajeros ocupantes del vehículo asegurado en un accidente. El aviso debe indicar el lugar e ir acompañado del informe médico de las lesiones."
+    },
+    "AUT-2.5": {
+      "titulo": "Cristales",
+      "texto": "Ampara la rotura de los cristales del vehículo asegurado: parabrisas, medallón, ventanillas, quemacocos y vidrios laterales estrellados o rotos, incluida la rotura por una piedra. El aviso debe ir acompañado de fotografías y del presupuesto de reposición."
+    },
+    "AUT-4.1": {
+      "titulo": "Exclusión: conductor bajo influencia de alcohol o drogas",
+      "texto": "No se amparan los daños al vehículo asegurado ni los gastos médicos cuando el conductor maneja en estado de ebriedad, con aliento alcohólico o bajo el efecto de drogas no prescritas, si esa circunstancia influyó en el siniestro."
+    },
+    "AUT-4.2": {
+      "titulo": "Exclusión: uso distinto al declarado",
+      "texto": "No se ampara ningún siniestro ocurrido mientras el vehículo se usa para un fin distinto del particular: taxi, transporte de pasajeros por aplicación o plataforma digital, reparto de mercancía o carga a cambio de un pago."
+    },
+    "AUT-4.3": {
+      "titulo": "Exclusión: desgaste y fallas mecánicas",
+      "texto": "No se amparan el desgaste natural ni las descomposturas o fallas mecánicas o eléctricas del motor, los frenos, la transmisión o la batería que no sean consecuencia de un siniestro amparado."
+    },
+    "AUT-4.4": {
+      "titulo": "Exclusión: competencias y pruebas de velocidad",
+      "texto": "No se amparan los siniestros ocurridos mientras el vehículo participa en carreras, arrancones, competencias o pruebas de velocidad o de resistencia."
+    },
+    "AUT-4.5": {
+      "titulo": "Exclusión: conductor sin licencia",
+      "texto": "No se amparan los daños al vehículo asegurado cuando el conductor no tiene licencia para conducir vigente del tipo que corresponde al vehículo."
+    },
+    "HOG-1": {
+      "titulo": "Bienes asegurados",
+      "texto": "Se amparan el edificio de la casa habitación descrita en la carátula y sus contenidos: muebles, aparatos, ropa y objetos personales de quienes la habitan. Los bienes de alto valor sólo se amparan si se declararon."
+    },
+    "HOG-2.1-a": {
+      "titulo": "Incendio y rayo",
+      "texto": "Ampara los daños al edificio y a los contenidos por incendio, fuego, llamas, humo u hollín y por la caída de un rayo. El aviso debe ir acompañado del dictamen de bomberos o de protección civil y del inventario de los bienes dañados."
+    },
+    "HOG-2.1-b": {
+      "titulo": "Explosión",
+      "texto": "Ampara los daños al edificio y a los contenidos por explosión, incluida la de un tanque o cilindro de gas, de un calentador o de una instalación de gas. El aviso debe ir acompañado del dictamen de bomberos o de protección civil y del inventario de los bienes dañados."
+    },
+    "HOG-2.2": {
+      "titulo": "Daños por agua",
+      "texto": "Ampara los daños por agua que se escapa de forma súbita: fuga o rotura de una tubería, de un tinaco o cisterna, de un calentador o de una lavadora, y el desbordamiento de muebles de baño. El aviso debe ir acompañado de fotografías y del presupuesto de reparación."
+    },
+    "HOG-2.3": {
+      "titulo": "Robo con violencia",
+      "texto": "Ampara el robo de los contenidos cometido con violencia: cuando se fuerzan o rompen puertas, ventanas, chapas o cerraduras para entrar a la vivienda, o con asalto a sus ocupantes. El aviso debe ir acompañado de la denuncia ante el Ministerio Público o de la carpeta de investigación y del inventario de los bienes robados."
+    },
+    "HOG-2.4-a": {
+      "titulo": "Fenómenos hidrometeorológicos: inundación por lluvia",
+      "texto": "Ampara los daños por inundación causada por lluvias, tormenta, huracán o el desbordamiento de ríos y arroyos, cuando el agua entra desde el exterior a la vivienda. El aviso debe ir acompañado de fotografías y del inventario de los bienes dañados."
+    },
+    "HOG-2.4-b": {
+      "titulo": "Fenómenos hidrometeorológicos: granizo y vientos",
+      "texto": "Ampara los daños al edificio por granizo, vientos fuertes, ventarrón o huracán: techos, domos, tragaluces, ventanales y bardas dañados. El aviso debe ir acompañado de fotografías y del presupuesto de reparación."
+    },
+    "HOG-2.5": {
+      "titulo": "Responsabilidad civil familiar",
+      "texto": "Ampara la responsabilidad civil del asegurado y de su familia por daños a bienes de terceros: el departamento del vecino, su auto o sus pertenencias, por ejemplo por agua que pasa de la vivienda asegurada a la de otra persona o por una mascota. El aviso debe ir acompañado de los datos del tercero afectado y del presupuesto de reparación."
+    },
+    "HOG-4.1": {
+      "titulo": "Exclusión: desgaste, falta de mantenimiento y humedad",
+      "texto": "No se amparan los daños por desgaste, falta de mantenimiento, corrosión, humedad, salitre o filtraciones graduales y lentas que se presentan por meses."
+    },
+    "HOG-4.2": {
+      "titulo": "Exclusión: robo sin violencia y extravío",
+      "texto": "No se amparan el robo sin violencia, el hurto, la desaparición misteriosa ni el extravío de bienes: cuando no hay huellas de que se forzó la entrada, la puerta se dejó abierta o los bienes simplemente no aparecen."
+    },
+    "HOG-4.3": {
+      "titulo": "Exclusión: vivienda deshabitada",
+      "texto": "No se amparan el robo ni los daños por agua si la vivienda estuvo deshabitada o sola por más de noventa días consecutivos antes del siniestro."
+    },
+    "HOG-4.4": {
+      "titulo": "Exclusión: daños intencionales",
+      "texto": "No se amparan los daños causados intencionalmente por el asegurado o por quienes habitan la vivienda."
+    },
+    "HOG-4.5": {
+      "titulo": "Exclusión: actividad comercial no declarada",
+      "texto": "No se amparan el incendio ni la responsabilidad civil originados por un taller, negocio, bodega o actividad comercial que funcione en la vivienda sin haberse declarado en la carátula."
+    }
+  }
+}

@@ -65,8 +65,11 @@ Cualquier otra transición es un error con nombre (se prueba una por una).
 
 ### Etapa 2: RAG denso y agentes
 
-- Embeddings (Ollama, modelo chico) en pgvector; recuperación híbrida BM25 + densa con reordenamiento; medir recall@k
-  contra la etapa 1 con el mismo conjunto.
+- ✅ Búsqueda por significado junto a la de palabras, medida contra la etapa 1 con el mismo conjunto y con 43 relatos
+  coloquiales ([ADR 0010](adr/0010-buscar-por-palabras-y-por-significado.md)). Sin pgvector ni reordenamiento: son 25
+  cláusulas.
+- ✅ Página pública con el dominio y el asistente corriendo en el navegador (`demo/`, `src/Perito.Navegador`).
+- Medir la respuesta de un modelo de chat con los relatos coloquiales, no sólo qué cláusulas recibe.
 - Segundo consumidor: propuesta de triaje asíncrona al recibir `SiniestroAvisado`.
 - Agente de documentación: redacta la solicitud de datos faltantes al asegurado (borrador que un humano aprueba).
 - Ampliar el conjunto de evaluación con un juego retenido escrito por otra persona.

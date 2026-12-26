@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Perito.Asistente;
 using Perito.Asistente.Proveedores;
+using Perito.Asistente.Recuperacion;
 
 namespace Perito.Evaluacion;
 
@@ -12,6 +13,9 @@ namespace Perito.Evaluacion;
 /// [--casos N] [--contextos normal,vacio,barajado] [--compuerta eval/umbrales.json]
 /// Con un LLM real: --fecha AAAA-MM-DD [--archivo-de-llave RUTA] [--esfuerzo low] [--rpm 20] [--tpm 7000]
 /// [--usd-entrada 0.15 --usd-cache 0.075 --usd-salida 0.60] [--cache RUTA.jsonl]
+/// perito-eval --busqueda DIR: compara las tres búsquedas con los vectores guardados y escribe busqueda.json y .md
+/// perito-eval --vectores URL --motor "ollama X.Y.Z" --salida RUTA.json [--contra RUTA.json]:
+/// calcula los vectores contra un Ollama real y, si se pide, sale con 1 si los guardados no son los mismos
 /// </summary>
 public static class Program
 {
@@ -39,6 +43,16 @@ public static class Program
     {
         var a = Argumentos(args);
         var eval = a.GetValueOrDefault("eval") ?? Conjunto.Buscar(Directory.GetCurrentDirectory());
+        if (a.TryGetValue("vectores", out var servidor))
+        {
+            return await CalcularVectoresAsync(eval, new Uri(servidor), a, consola, transporte);
+        }
+
+        if (a.TryGetValue("busqueda", out var destino))
+        {
+            return await MedirBusquedaAsync(eval, destino, consola);
+        }
+
         var proveedor = a.GetValueOrDefault("proveedor") ?? "extractivo";
         var groq = proveedor == "groq";
         var opciones = new OpcionesDelAsistente
@@ -135,6 +149,47 @@ public static class Program
             return fallas.Count == 0 ? 0 : 1;
         }
 
+        return 0;
+    }
+
+    /// <summary>El modelo que convierte textos en vectores (docs/adr/0010).</summary>
+    public const string ModeloDeVectores = "bge-m3";
+
+    /// <summary>Dónde están los vectores versionados.</summary>
+    public static string ArchivoDeVectores(string eval) => Path.Join(eval, "vectores", ModeloDeVectores + ".json");
+
+    private static async Task<int> CalcularVectoresAsync(string eval, Uri servidor, Dictionary<string, string> a,
+        TextWriter consola, HttpClient? transporte)
+    {
+        using var propio = new HttpClient { BaseAddress = servidor, Timeout = TimeSpan.FromMinutes(5) };
+        using var ollama = new OllamaSharp.OllamaApiClient(transporte ?? propio, ModeloDeVectores);
+        var vectorizador = new VectorizadorOllama(ollama, ModeloDeVectores);
+        var textos = Busqueda.Textos(eval);
+        var nuevos = await VectoresGuardados.CalcularAsync(vectorizador, a["motor"], textos);
+        var salida = a["salida"];
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(salida))!);
+        nuevos.Escribir(salida);
+        await consola.WriteLineAsync($"{nuevos.Cuantos} vectores de {ModeloDeVectores} en {salida}");
+        if (!a.TryGetValue("contra", out var guardados))
+        {
+            return 0;
+        }
+
+        var diferencia = File.Exists(guardados)
+            ? await nuevos.DiferenciaAsync(VectoresGuardados.Leer(guardados), textos)
+            : $"no existe {guardados}";
+        await consola.WriteLineAsync(diferencia ?? $"los de {guardados} son los mismos");
+        return diferencia is null ? 0 : 1;
+    }
+
+    private static async Task<int> MedirBusquedaAsync(string eval, string destino, TextWriter consola)
+    {
+        var informe = await Busqueda.MedirAsync(eval, VectoresGuardados.Leer(ArchivoDeVectores(eval)));
+        Directory.CreateDirectory(destino);
+        await File.WriteAllTextAsync(Path.Join(destino, "busqueda.json"), JsonSerializer.Serialize(informe, Json) + "\n");
+        var markdown = Busqueda.Markdown(informe);
+        await File.WriteAllTextAsync(Path.Join(destino, "busqueda.md"), markdown);
+        await consola.WriteLineAsync(markdown);
         return 0;
     }
 

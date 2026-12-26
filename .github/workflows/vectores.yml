@@ -1,0 +1,55 @@
+# Los vectores versionados salen de un modelo de verdad. Cuando cambia una cláusula, un caso o los propios vectores, se
+# calculan otra vez con Ollama y se comparan con los guardados. El CI de cada cambio sólo usa los guardados: sin red y sin
+# modelo. Para actualizarlos, se baja el artefacto «vectores» de esta corrida y se versiona.
+name: vectores
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - docs/condiciones/**
+      - eval/*.jsonl
+      - eval/vectores/**
+      - .github/workflows/vectores.yml
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  vectores:
+    name: los vectores guardados son los del modelo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Ollama con el modelo de vectores
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 "ollama/ollama:0.40.26@$HUELLA"
+          timeout 60 bash -c 'until curl -sf http://127.0.0.1:11434/api/version; do sleep 1; done'
+          docker exec ollama ollama pull bge-m3
+          # La etiqueta «bge-m3» se puede mover; lo que se versiona salió de este modelo y de ningún otro.
+          curl -sf http://127.0.0.1:11434/api/tags | jq -e --arg m "$MODELO" '.models[] | select(.digest | startswith($m)) | .name'
+        env:
+          HUELLA: sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+          MODELO: '790764642607'
+      - run: dotnet restore Perito.slnx --locked-mode
+      - run: dotnet build src/Perito.Evaluacion -c Release --no-restore
+      - name: calcular y comparar
+        run: >-
+          dotnet src/Perito.Evaluacion/bin/Release/net10.0/perito-eval.dll
+          --vectores http://127.0.0.1:11434 --motor "Ollama 0.40.26"
+          --salida eval/corridas/bge-m3.json --contra eval/vectores/bge-m3.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vectores
+          path: eval/corridas/bge-m3.json

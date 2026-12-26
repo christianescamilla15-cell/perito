@@ -1,6 +1,7 @@
 # ADR 0005 · RAG léxico (BM25) filtrado por ramo en la etapa 1
 
-- Estado: aceptada · Fecha: 2026-11-25
+- Estado: aceptada · Fecha: 2026-11-25 · Ampliada por el [ADR 0010](0010-buscar-por-palabras-y-por-significado.md): esta
+  búsqueda sigue siendo la de omisión y el respaldo cuando no hay vectores.
 
 ## Contexto
 El asistente debe citar la cláusula aplicable de unas condiciones de 40 fragmentos. La recuperación tiene que ser
