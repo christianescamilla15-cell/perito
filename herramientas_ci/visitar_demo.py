@@ -2,6 +2,7 @@
 """Visita la página de demostración ya armada, como una persona y con las cabeceras con que se publica.
 
     herramientas/armar_demo.sh /tmp/demo && python3 herramientas_ci/visitar_demo.py /tmp/demo [--fotos CARPETA]
+    python3 herramientas_ci/visitar_demo.py https://ch-demo-perito.vercel.app/      # la que ya está publicada
 
 Las reglas ya tienen sus pruebas en .NET. Esto cuida lo que sólo se ve aquí: que el programa arranque dentro del
 navegador bajo su propia CSP, que la página enseñe lo que las reglas contestan y que todo esté en los dos idiomas.
@@ -16,7 +17,7 @@ import sys
 import tempfile
 import threading
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -149,9 +150,10 @@ def _chrome(perfil: str) -> Iterator[tuple[Callable[..., dict], list[dict]]]:
         chrome.communicate()
 
 
-def visitar(carpeta: Path, idioma: str, fotos: Path | None) -> tuple[dict, list[str]]:
+def visitar(donde: str, idioma: str, fotos: Path | None) -> tuple[dict, list[str]]:
     """Lo que vio la visita y los errores que dejó la consola."""
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as perfil, _servir(carpeta) as raiz, \
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as perfil, \
+            nullcontext(donde) if donde.startswith("https://") else _servir(Path(donde).resolve()) as raiz, \
             _chrome(perfil) as (pedir, contado):
         for dominio in ("Page", "Runtime", "Log"):
             pedir(f"{dominio}.enable")
@@ -232,13 +234,12 @@ def main() -> int:
     if CHROME is None:
         print("hace falta google-chrome o chromium", file=sys.stderr)
         return 2
-    carpeta = Path(sys.argv[1]).resolve()
     fotos = Path(sys.argv[sys.argv.index("--fotos") + 1]) if "--fotos" in sys.argv else None
     if fotos:
         fotos.mkdir(parents=True, exist_ok=True)
     mal = 0
     for idioma in ("es", "en"):
-        visto, errores = visitar(carpeta, idioma, fotos)
+        visto, errores = visitar(sys.argv[1], idioma, fotos)
         fallas = revisar(visto, idioma) + [f"la consola dijo: {e}" for e in errores]
         for f in fallas:
             print(f"{idioma}: MAL · {f}")
