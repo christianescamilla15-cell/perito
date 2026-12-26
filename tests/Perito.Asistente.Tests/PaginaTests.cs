@@ -232,6 +232,7 @@ public class PaginaTests
     public async Task Un_relato_demasiado_corto_se_rechaza_con_el_error_de_la_regla()
     {
         var l = await Nueva().LeerAsync(De("S02") with { Relato = "Choqué" }, null);
-        Assert.Equal(("descripcion_invalida", (string?)null), (l.Error, l.TextoEnviado));
+        Assert.Equal("descripcion_invalida", l.Error);
+        Assert.Null(l.TextoEnviado);
     }
 }

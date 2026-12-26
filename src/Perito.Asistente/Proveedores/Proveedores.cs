@@ -60,6 +60,7 @@ public static class Fabrica
     /// vectores.</summary>
     public static IRecuperadorDeClausulas Recuperador(OpcionesDelAsistente opciones)
     {
+        // El cliente de Ollama no se cierra: se registra una vez y vive lo que vive el proceso.
         var palabras = new RecuperadorBm25();
         return string.IsNullOrWhiteSpace(opciones.ModeloDeVectores)
             ? palabras

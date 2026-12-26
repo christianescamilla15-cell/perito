@@ -161,9 +161,9 @@ public static class Program
     private static async Task<int> CalcularVectoresAsync(string eval, Uri servidor, Dictionary<string, string> a,
         TextWriter consola, HttpClient? transporte)
     {
-        var cliente = transporte ?? new HttpClient { BaseAddress = servidor, Timeout = TimeSpan.FromMinutes(5) };
-        var vectorizador = new VectorizadorOllama(new OllamaSharp.OllamaApiClient(cliente, ModeloDeVectores),
-            ModeloDeVectores);
+        using var propio = new HttpClient { BaseAddress = servidor, Timeout = TimeSpan.FromMinutes(5) };
+        using var ollama = new OllamaSharp.OllamaApiClient(transporte ?? propio, ModeloDeVectores);
+        var vectorizador = new VectorizadorOllama(ollama, ModeloDeVectores);
         var textos = Busqueda.Textos(eval);
         var nuevos = await VectoresGuardados.CalcularAsync(vectorizador, a["motor"], textos);
         var salida = a["salida"];
