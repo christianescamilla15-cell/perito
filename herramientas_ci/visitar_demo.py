@@ -234,6 +234,8 @@ def main() -> int:
         return 2
     carpeta = Path(sys.argv[1]).resolve()
     fotos = Path(sys.argv[sys.argv.index("--fotos") + 1]) if "--fotos" in sys.argv else None
+    if fotos:
+        fotos.mkdir(parents=True, exist_ok=True)
     mal = 0
     for idioma in ("es", "en"):
         visto, errores = visitar(carpeta, idioma, fotos)

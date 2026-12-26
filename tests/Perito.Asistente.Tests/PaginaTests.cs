@@ -52,7 +52,7 @@ public class PaginaTests
 
     private static string Datos()
     {
-        var grabadas = File.ReadLines(Path.Join(Eval, "corridas", "groq-casos.jsonl"))
+        var grabadas = File.ReadLines(Path.Join(Eval, "informe", "groq-casos.jsonl"))
             .Select(l => JsonNode.Parse(l)!).Where(n => (string?)n["contexto"] == "normal")
             .ToDictionary(n => (string)n["resultado"]!["id"]!, n => n["resultado"]!);
         var groq = JsonNode.Parse(File.ReadAllText(Path.Join(Eval, "informe", "groq.json")))!;
